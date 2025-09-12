@@ -1,6 +1,6 @@
 export const Navbar = () => {
   return (
-    <nav className="w-full px-[4px] py-[12px] flex items-center justify-between fixed ">
+    <nav className="fixed flex w-full items-center justify-between px-[4px] py-[12px]">
       {/** Icon & title */}
       <div className="flex items-center">
         <img
@@ -10,7 +10,7 @@ export const Navbar = () => {
           height="36"
           width="36"
         />
-        <h1 className="text-[16px] m-2 font-[600] text-shadow-[0px_1px_4px_-1px_rgba(225,_226,_231,_0.38)]">
+        <h1 className="m-2 text-[16px] font-[600] text-shadow-[0px_1px_4px_-1px_rgba(225,_226,_231,_0.38)]">
           Amurex
         </h1>
       </div>
