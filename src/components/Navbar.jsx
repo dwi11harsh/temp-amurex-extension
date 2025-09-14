@@ -5,12 +5,12 @@ export const Navbar = (className = '') => {
   return (
     <nav
       className={cn(
-        'absolute inset-x-0 top-0 flex items-center justify-between',
+        'bg-nav inset-x-0 top-0 flex min-w-full items-center justify-between',
         className
       )}
     >
       {/* icon & name */}
-      <div>
+      <div className='flex items-center justify-between'>
         <img
           src='https://www.amurex.ai/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FAmurexLogo.56901b87.png&w=64&q=75'
           alt='Amurex'
@@ -22,7 +22,7 @@ export const Navbar = (className = '') => {
       </div>
       {/* settings */}
       <div>
-        <Button variant='ghost'>
+        <Button variant='ghostIcon'>
           {/* settings icon */}
           <svg
             width='20'
