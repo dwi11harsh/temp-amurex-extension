@@ -1,9 +1,5 @@
 function App() {
-  return (
-    <>
-      <div className=''>hello from Amurex!</div>
-    </>
-  );
+  return <></>;
 }
 
 export default App;
