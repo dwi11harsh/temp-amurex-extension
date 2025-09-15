@@ -17,7 +17,7 @@ export const Navbar = ({ className = '' }) => {
           alt='Amurex'
           className='h-10 w-10'
         />
-        <h2 className='text-lg font-semibold text-slate-200'>Amurex</h2>
+        <h2 className='text-lg font-semibold text-neutral-300'>Amurex</h2>
       </div>
       {/* settings */}
       <div>
