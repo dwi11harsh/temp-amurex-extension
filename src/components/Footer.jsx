@@ -1,6 +1,20 @@
 import { cn } from '@/lib/utils';
 
 export const Footer = (className = '') => {
+  const footerButtons = [
+    {
+      title: 'Summary',
+      svg: null,
+    },
+    {
+      title: 'Suggestions',
+      svg: null,
+    },
+    {
+      title: 'Transcripts',
+      svg: null,
+    },
+  ];
   return (
     <footer
       className={cn(
