@@ -1,4 +1,4 @@
-import { Footer, HeroContainer, Navbar } from '@/components';
+import { Footer, HeroContainer, Navbar, SummaryComponent } from '@/components';
 
 function App() {
   return (
@@ -6,7 +6,7 @@ function App() {
       <div className='relative flex h-screen w-full flex-col'>
         <Navbar />
         <HeroContainer>
-          <div>Yo!</div>
+          <SummaryComponent />
         </HeroContainer>
         <Footer />
       </div>

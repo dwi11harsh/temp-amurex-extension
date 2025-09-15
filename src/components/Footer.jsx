@@ -6,7 +6,7 @@ export const Footer = (className = '') => {
   return (
     <footer
       className={cn(
-        'bg-footer mt-4 flex h-[70px] min-w-full items-center justify-center text-neutral-400',
+        'bg-footer flex h-[70px] min-w-full items-center justify-center text-neutral-400',
         className
       )}
     >
