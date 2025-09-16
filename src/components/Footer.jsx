@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useUIStore } from '@/store';
 import { IconClock } from '@tabler/icons-react';
 import { MessageSquare } from 'lucide-react';
 
@@ -18,6 +19,7 @@ export const Footer = (className = '') => {
 };
 
 const FooterButtons = () => {
+  const { setCurrentTab } = useUIStore();
   const footerButtons = [
     {
       title: 'Summary',
@@ -32,10 +34,19 @@ const FooterButtons = () => {
       svg: TranscriptsIcon,
     },
   ];
+  const handleTabChange = (title) => {
+    console.log('changing tab to: ', title);
+    setCurrentTab(title);
+    console.log('tab changed');
+  };
   return (
     <>
       {footerButtons.map((btn, idx) => (
-        <button className='flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 hover:cursor-pointer'>
+        <button
+          key={idx}
+          onClick={() => handleTabChange(btn.title)}
+          className='flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 hover:cursor-pointer'
+        >
           <div className='flex items-center justify-center'>{btn.svg()}</div>
           <span className='text-xs'>{btn.title}</span>
         </button>
