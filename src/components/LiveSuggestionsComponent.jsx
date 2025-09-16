@@ -1,4 +1,7 @@
+import { cn } from '@/lib/utils';
 import { IconPlus } from '@tabler/icons-react';
+import { useCallback, useState } from 'react';
+import { useDropzone } from 'react-dropzone';
 
 export const LiveSuggestionsComponent = () => {
   return (
@@ -26,12 +29,62 @@ export const LiveSuggestionsComponent = () => {
 };
 
 const UploadComponent = () => {
+  const [files, setFiles] = useState([]);
+  const onDrop = useCallback((acceptedFiles, rejectedFiles) => {
+    if (acceptedFiles?.length) {
+      setFiles((previosFiles) => [
+        ...previosFiles,
+        ...acceptedFiles.map((file) =>
+          Object.assign(file, { preview: URL.createObjectURL(file) })
+        ),
+      ]);
+    }
+  }, []);
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'application/pdf': [],
+    },
+    // TODO: uncomment these and provide appropriate values
+    // maxSize:
+    // maxFiles:
+  });
+
+  const removeFile = (name) => {
+    setFiles((files) => files.filter((file) => file.name !== name));
+  };
   return (
-    <div className='m-8 flex h-full w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-500'>
+    <div
+      {...getRootProps({
+        className: cn(
+          'm-8 flex h-full w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-500 hover:cursor-pointer',
+          isDragActive ? 'bg-neutral-700' : 'hover:bg-neutral-700'
+        ),
+      })}
+    >
+      <input {...getInputProps()} />
       <IconPlus className='h-56 w-56 text-neutral-500' stroke={1.5} />
       <p className='m-4 flex items-center justify-center text-center text-sm text-neutral-500'>
-        Supported formats: PDF
+        {isDragActive ? 'Drop files here' : 'Supported formats: PDF'}
       </p>
+
+      {/* Preview */}
+      <ul>
+        {files.map((file) => (
+          <li key={file.name}>
+            <img
+              src={file.preview}
+              alt={file.name}
+              width={100}
+              height={100}
+              onLoad={() => {
+                URL.revokeObjectURL(file.preview);
+              }}
+            />
+            <button onClick={() => removeFile(file.name)}>remove</button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };
