@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
 export const useUIStore = create((set) => ({
-  currentTab: 'Summary',
+  currentTab: 'Transcript',
   setCurrentTab: (tab) => set({ currentTab: tab }),
 }));
