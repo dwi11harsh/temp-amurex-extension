@@ -19,33 +19,43 @@ export const Footer = (className = '') => {
 };
 
 const FooterButtons = () => {
-  const { setCurrentTab } = useUIStore();
+  const { currentTab, setCurrentTab } = useUIStore();
   const footerButtons = [
     {
       title: 'Summary',
+      tabId: 'Summary',
       svg: SummaryIcon,
     },
     {
-      title: 'Suggestions',
-      svg: SuggestionsIcon,
-    },
-    {
-      title: 'Transcripts',
+      title: 'Transcript',
+      tabId: 'Transcript',
       svg: TranscriptsIcon,
     },
+    {
+      title: 'Suggestions',
+      tabId: 'Suggestions',
+      svg: SuggestionsIcon,
+    },
   ];
-  const handleTabChange = (title) => {
-    console.log('changing tab to: ', title);
-    setCurrentTab(title);
+
+  const handleTabChange = (tabId) => {
+    console.log('changing tab to: ', tabId);
+    setCurrentTab(tabId);
     console.log('tab changed');
   };
+
   return (
     <>
       {footerButtons.map((btn, idx) => (
         <button
           key={idx}
-          onClick={() => handleTabChange(btn.title)}
-          className='flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 hover:cursor-pointer'
+          onClick={() => handleTabChange(btn.tabId)}
+          className={cn(
+            'flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 hover:cursor-pointer transition-colors',
+            currentTab === btn.tabId
+              ? 'text-[#9334E9] bg-[#9334E9]/10'
+              : 'hover:bg-[#9334E9]/10 hover:text-[#9334E9]'
+          )}
         >
           <div className='flex items-center justify-center'>{btn.svg()}</div>
           <span className='text-xs'>{btn.title}</span>

@@ -1,17 +1,8 @@
 import { cn } from '@/lib/utils';
-import { useUIStore } from '@/store';
 import { IconSettings } from '@tabler/icons-react';
 import { Button } from './shadcn/button';
 
 export const Navbar = ({ className = '' }) => {
-  const { currentTab, setCurrentTab } = useUIStore();
-
-  const tabs = [
-    { id: 'Summary', label: 'Summary' },
-    { id: 'Transcript', label: 'Transcript' },
-    { id: 'Suggestions', label: 'Suggestions' },
-  ];
-
   return (
     <nav
       className={cn(
@@ -40,24 +31,6 @@ export const Navbar = ({ className = '' }) => {
             />
           </Button>
         </div>
-      </div>
-
-      {/* Navigation tabs */}
-      <div className='mt-2 flex border-t border-neutral-600'>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setCurrentTab(tab.id)}
-            className={cn(
-              'flex-1 px-4 py-2 text-sm font-medium transition-colors',
-              currentTab === tab.id
-                ? 'border-b-2 border-neutral-400 bg-neutral-800 text-neutral-200'
-                : 'text-neutral-500 hover:bg-neutral-800 hover:text-neutral-300'
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
       </div>
     </nav>
   );
