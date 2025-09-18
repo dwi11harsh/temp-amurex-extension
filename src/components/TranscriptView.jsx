@@ -60,13 +60,35 @@ export const TranscriptView = () => {
         if (result.transcript) {
           setTranscript(result.transcript);
           setLastUpdated(new Date());
+          console.log('Transcript refreshed:', result.transcript);
+        } else {
+          console.log('No transcript data found in storage');
+          setTranscript([]);
         }
         setIsLoading(false);
       });
+    } else {
+      // fallback for dev environment
+      console.log('Chrome storage not available, refreshing mock data');
+      setTranscript([
+        {
+          personName: 'John Doe',
+          timeStamp: '2024-01-15 14:30:25',
+          personTranscript:
+            'This is a sample transcript entry for testing purposes.',
+        },
+      ]);
+      setLastUpdated(new Date());
+      setIsLoading(false);
     }
   };
 
   const handleCopyTranscript = () => {
+    if (transcript.length === 0) {
+      console.log('No transcript to copy');
+      return;
+    }
+
     const transcriptText = transcript
       .map(
         (entry) =>
@@ -74,12 +96,51 @@ export const TranscriptView = () => {
       )
       .join('\n');
 
-    navigator.clipboard.writeText(transcriptText).then(() => {
-      console.log('Transcript copied to clipboard');
-    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(transcriptText)
+        .then(() => {
+          console.log('Transcript copied to clipboard');
+          // You could add a toast notification here
+        })
+        .catch((error) => {
+          console.error('Failed to copy transcript:', error);
+          // Fallback for older browsers
+          fallbackCopyToClipboard(transcriptText);
+        });
+    } else {
+      // Fallback for browsers that don't support clipboard API
+      fallbackCopyToClipboard(transcriptText);
+    }
+  };
+
+  // Fallback copy function for older browsers
+  const fallbackCopyToClipboard = (text) => {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    try {
+      document.execCommand('copy');
+      console.log('Transcript copied to clipboard (fallback method)');
+    } catch (error) {
+      console.error('Failed to copy transcript (fallback method):', error);
+    }
+
+    document.body.removeChild(textArea);
   };
 
   const handleDownloadTranscript = () => {
+    if (transcript.length === 0) {
+      console.log('No transcript to download');
+      return;
+    }
+
     const transcriptText = transcript
       .map(
         (entry) =>
@@ -87,15 +148,29 @@ export const TranscriptView = () => {
       )
       .join('\n');
 
-    const blob = new Blob([transcriptText], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `amurex-transcript-${new Date().toISOString().split('T')[0]}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // Create a more detailed filename with timestamp
+    const now = new Date();
+    const dateStr = now.toISOString().split('T')[0];
+    const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
+    const filename = `amurex-transcript-${dateStr}-${timeStr}.txt`;
+
+    try {
+      const blob = new Blob([transcriptText], {
+        type: 'text/plain;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      console.log(`Transcript downloaded as: ${filename}`);
+    } catch (error) {
+      console.error('Failed to download transcript:', error);
+    }
   };
 
   if (isLoading) {
@@ -109,7 +184,7 @@ export const TranscriptView = () => {
   return (
     <div className='flex h-full w-full flex-col'>
       {/* header */}
-      <div className='flex items-center justify-between border-b border-neutral-600 p-4 flex-shrink-0'>
+      <div className='flex flex-shrink-0 items-center justify-between border-b border-neutral-600 p-4'>
         <div>
           <h3 className='text-lg font-semibold text-neutral-300'>
             Live Transcript
@@ -146,7 +221,7 @@ export const TranscriptView = () => {
       </div>
 
       {/* transcript content */}
-      <div className='flex-1 overflow-y-auto p-4 min-h-0'>
+      <div className='min-h-0 flex-1 overflow-y-auto p-4'>
         {transcript.length === 0 ? (
           <div className='flex h-full items-center justify-center'>
             <div className='text-center text-neutral-400'>
@@ -181,7 +256,7 @@ export const TranscriptView = () => {
       </div>
 
       {/* footer */}
-      <div className='border-t border-neutral-600 p-4 flex-shrink-0'>
+      <div className='flex-shrink-0 border-t border-neutral-600 p-4'>
         <div className='text-center text-xs text-neutral-500'>
           {transcript.length} transcript entries captured
         </div>
