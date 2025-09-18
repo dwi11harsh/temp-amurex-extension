@@ -1,5 +1,6 @@
 export * from './AuthComponent';
 export * from './AuthGuard';
+export * from './ErrorBoundary';
 export * from './Footer';
 export * from './Hero';
 export * from './HeroContainer';
