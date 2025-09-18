@@ -14,7 +14,7 @@ export const Footer = (className = '') => {
         className
       )}
     >
-      <div className='mx-2 flex items-center justify-between gap-8 overflow-hidden py-1.5 [&>*]:hover:bg-[#9334E9]/10 [&>*]:hover:text-[#9334E9]'>
+      <div className='mx-2 flex items-center justify-between gap-4 overflow-hidden py-1.5'>
         <FooterButtons />
       </div>
     </footer>
@@ -54,7 +54,7 @@ const FooterButtons = () => {
           key={idx}
           onClick={() => handleTabChange(btn.tabId)}
           className={cn(
-            'flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 transition-colors hover:cursor-pointer',
+            'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-3 py-2 transition-colors hover:cursor-pointer',
             currentTab === btn.tabId
               ? 'bg-[#9334E9]/10 text-[#9334E9]'
               : 'hover:bg-[#9334E9]/10 hover:text-[#9334E9]'
