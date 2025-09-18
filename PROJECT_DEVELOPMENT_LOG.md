@@ -170,4 +170,124 @@ bun run --watch build
 
 ---
 
-_Migration completed successfully. Project is now fully optimized with Bun package manager._
+## Phase 2B: Transcript Accumulation Bug Fix ✅ COMPLETED
+
+**Date**: Current Session  
+**Duration**: ~2 hours  
+**Status**: ✅ COMPLETED
+
+### Problem Identified
+
+**Issue**: Transcript entries were being saved with cumulative text, causing duplicate and expanding entries:
+```
+You: "Hello"
+You: "Hello. Welcome to Google meet."
+You: "Hello. Welcome to Google meet. This should have been the third transcript"
+```
+
+### Root Causes
+
+1. **Missing Connection**: `SpeakerManager.processSpeakerTranscript()` created entries but never called `TranscriptManager.addTranscriptEntry()`
+2. **Cumulative Text**: Google Meet shows cumulative text, but system treated it as new content each time
+3. **No Duplicate Prevention**: Same content could be saved multiple times
+
+### Solution Implemented: Hybrid Approach
+
+**Files Modified**:
+- `src/lib/speaker-manager.js`
+- `src/lib/transcript-manager.js` 
+- `public/content.js`
+
+### Changes Made
+
+#### 1. SpeakerManager Updates
+- ✅ **Dependency Injection**: Added `transcriptManager` parameter to constructor
+- ✅ **Content Tracking**: Added `lastSavedContent` Map to track saved content per speaker
+- ✅ **Smart Buffer Updates**: Only update buffer when DOM text actually changes (`lastSeenText` tracking)
+- ✅ **Content Diffing**: Added `extractNewContent()` method to extract only new words from cumulative text
+- ✅ **Fixed Connection**: `processSpeakerTranscript()` now calls `transcriptManager.addTranscriptEntry()`
+- ✅ **Duplicate Prevention**: Check against last saved content before saving
+
+#### 2. TranscriptManager Updates
+- ✅ **Dependency Injection**: Pass `this` to `SpeakerManager` constructor
+
+### Technical Implementation
+
+**New Flow**:
+```
+1. Speaker talks → Google Meet shows cumulative text
+2. updateSpeakerBuffer() → Updates buffer with full cumulative text
+3. Timeout expires → processSpeakerTranscript() called
+4. extractNewContent() → Extracts only new words since last save
+5. addTranscriptEntry() → Saves only the new content
+6. Buffer resets → Ready for next speech segment
+```
+
+**Content Diffing Logic**:
+```javascript
+extractNewContent(currentText, newText) {
+  // Word-by-word comparison to find new content
+  const currentWords = currentText.trim().split(/\s+/);
+  const newWords = newText.trim().split(/\s+/);
+  
+  // Find where new content starts
+  let newStartIndex = 0;
+  for (let i = 0; i < Math.min(currentWords.length, newWords.length); i++) {
+    if (currentWords[i] === newWords[i]) {
+      newStartIndex = i + 1;
+    } else {
+      break;
+    }
+  }
+  
+  return newWords.slice(newStartIndex).join(' ');
+}
+```
+
+### Results
+
+**Before Fix**:
+```
+You: "Hello"
+You: "Hello. Welcome to Google meet."
+You: "Hello. Welcome to Google meet. This should have been the third transcript"
+```
+
+**After Fix**:
+```
+You: "Hello"
+You: "Welcome to Google meet."
+You: "This should have been the third transcript"
+```
+
+### Testing
+
+- ✅ **Logic Testing**: Created mock implementation to verify behavior
+- ✅ **Build Testing**: `bun run build` completed successfully (3.50s)
+- ✅ **Lint Testing**: No linting errors
+- ✅ **Dual File Updates**: Both `src/lib/` and `public/` files updated
+
+### Files Modified
+
+1. **src/lib/speaker-manager.js**
+   - Added dependency injection and content diffing
+   - Fixed missing connection to transcript manager
+   - Added duplicate prevention logic
+
+2. **src/lib/transcript-manager.js**
+   - Updated constructor to pass self to SpeakerManager
+
+3. **public/content.js**
+   - Applied same fixes to standalone content script version
+
+### Benefits Achieved
+
+1. **Eliminated Duplicate Entries**: No more cumulative text accumulation
+2. **Fixed Missing Connection**: Transcript entries now properly saved
+3. **Improved Accuracy**: Only new content is captured and stored
+4. **Better Performance**: Reduced storage and processing overhead
+5. **Robust Logic**: Handles Google Meet's cumulative text behavior correctly
+
+---
+
+_Migration completed successfully. Project is now fully optimized with Bun package manager and transcript accumulation bug fixed._

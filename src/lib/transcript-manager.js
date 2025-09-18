@@ -6,7 +6,7 @@ import { SpeakerManager } from './speaker-manager.js';
 
 export class TranscriptManager {
   constructor() {
-    this.speakerManager = new SpeakerManager();
+    this.speakerManager = new SpeakerManager(this); // Pass self as dependency
     this.transcript = [];
     this.transcriptObserver = null;
     this.isErrorCaptured = false;

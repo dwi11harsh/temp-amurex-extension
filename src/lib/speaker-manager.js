@@ -3,9 +3,11 @@
 import { CONSTANTS, TIME_FORMAT } from './config.js';
 
 export class SpeakerManager {
-  constructor() {
+  constructor(transcriptManager = null) {
+    this.transcriptManager = transcriptManager; // Inject dependency
     this.speakerObservers = new Map();
     this.activeSpeakerBuffers = new Map();
+    this.lastSavedContent = new Map(); // Track last saved content per speaker
   }
 
   // create speaker buffer
@@ -17,6 +19,7 @@ export class SpeakerManager {
         .toLocaleString('default', TIME_FORMAT)
         .toUpperCase(),
       text: captionsText,
+      lastSeenText: captionsText, // Track what we last saw from DOM
       timeoutId: null,
     };
 
@@ -27,10 +30,35 @@ export class SpeakerManager {
   // update speaker buffer text
   updateSpeakerBuffer(speakerId, newText) {
     const buffer = this.activeSpeakerBuffers.get(speakerId);
-    if (buffer) {
+    if (buffer && newText !== buffer.lastSeenText) {
+      // Replace buffer text with the new cumulative text from Google Meet
+      // The buffer will contain the full cumulative text until timeout
       buffer.text = newText;
+      buffer.lastSeenText = newText;
       this.resetTimeout(speakerId);
     }
+  }
+
+  // extract only new content from cumulative text
+  extractNewContent(currentText, newText) {
+    if (!currentText) return newText;
+
+    // Simple word-based diffing
+    const currentWords = currentText.trim().split(/\s+/);
+    const newWords = newText.trim().split(/\s+/);
+
+    // Find where the new content starts by comparing word by word
+    let newStartIndex = 0;
+    for (let i = 0; i < Math.min(currentWords.length, newWords.length); i++) {
+      if (currentWords[i] === newWords[i]) {
+        newStartIndex = i + 1;
+      } else {
+        break;
+      }
+    }
+
+    // Return only the new words
+    return newWords.slice(newStartIndex).join(' ');
   }
 
   // reset timeout for speaker
@@ -51,14 +79,37 @@ export class SpeakerManager {
     const buffer = this.activeSpeakerBuffers.get(speakerId);
     if (!buffer || !buffer.text.trim()) return null;
 
+    // Extract only new content since last save
+    const lastSaved = this.lastSavedContent.get(speakerId) || '';
+    const newContent = this.extractNewContent(lastSaved, buffer.text);
+
+    if (!newContent) {
+      console.log('No new content to save for speaker:', buffer.name);
+      return null; // No new content to save
+    }
+
     const transcriptEntry = {
       personName: buffer.name,
       timeStamp: buffer.startTime,
-      personTranscript: buffer.text,
+      personTranscript: newContent, // Save only the new content
     };
 
-    // reset buffer
+    // Save the entry through transcript manager (FIX: This was missing!)
+    if (this.transcriptManager) {
+      this.transcriptManager.addTranscriptEntry(transcriptEntry);
+    } else {
+      console.warn(
+        'TranscriptManager not available, entry not saved:',
+        transcriptEntry
+      );
+    }
+
+    // Mark current full text as saved to prevent duplicates
+    this.lastSavedContent.set(speakerId, buffer.text);
+
+    // reset buffer for next segment
     buffer.text = '';
+    buffer.lastSeenText = '';
     buffer.startTime = new Date()
       .toLocaleString('default', TIME_FORMAT)
       .toUpperCase();
