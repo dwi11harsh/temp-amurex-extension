@@ -109,7 +109,7 @@ export const TranscriptView = () => {
   return (
     <div className='flex h-full w-full flex-col'>
       {/* header */}
-      <div className='flex items-center justify-between border-b border-neutral-600 p-4'>
+      <div className='flex items-center justify-between border-b border-neutral-600 p-4 flex-shrink-0'>
         <div>
           <h3 className='text-lg font-semibold text-neutral-300'>
             Live Transcript
@@ -146,7 +146,7 @@ export const TranscriptView = () => {
       </div>
 
       {/* transcript content */}
-      <div className='flex-1 overflow-y-auto p-4'>
+      <div className='flex-1 overflow-y-auto p-4 min-h-0'>
         {transcript.length === 0 ? (
           <div className='flex h-full items-center justify-center'>
             <div className='text-center text-neutral-400'>
@@ -181,7 +181,7 @@ export const TranscriptView = () => {
       </div>
 
       {/* footer */}
-      <div className='border-t border-neutral-600 p-4'>
+      <div className='border-t border-neutral-600 p-4 flex-shrink-0'>
         <div className='text-center text-xs text-neutral-500'>
           {transcript.length} transcript entries captured
         </div>

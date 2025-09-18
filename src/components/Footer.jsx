@@ -7,7 +7,7 @@ export const Footer = (className = '') => {
   return (
     <footer
       className={cn(
-        'bg-footer flex h-[70px] min-w-full items-center justify-center text-neutral-400',
+        'bg-footer fixed inset-x-0 bottom-0 z-50 flex h-[70px] min-w-full items-center justify-center text-neutral-400',
         className
       )}
     >
@@ -27,14 +27,14 @@ const FooterButtons = () => {
       svg: SummaryIcon,
     },
     {
-      title: 'Transcript',
-      tabId: 'Transcript',
-      svg: TranscriptsIcon,
-    },
-    {
       title: 'Suggestions',
       tabId: 'Suggestions',
       svg: SuggestionsIcon,
+    },
+    {
+      title: 'Transcript',
+      tabId: 'Transcript',
+      svg: TranscriptsIcon,
     },
   ];
 
@@ -51,9 +51,9 @@ const FooterButtons = () => {
           key={idx}
           onClick={() => handleTabChange(btn.tabId)}
           className={cn(
-            'flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 hover:cursor-pointer transition-colors',
+            'flex h-full w-full flex-col justify-center gap-0.5 rounded-md bg-inherit px-2 py-4 transition-colors hover:cursor-pointer',
             currentTab === btn.tabId
-              ? 'text-[#9334E9] bg-[#9334E9]/10'
+              ? 'bg-[#9334E9]/10 text-[#9334E9]'
               : 'hover:bg-[#9334E9]/10 hover:text-[#9334E9]'
           )}
         >

@@ -50,7 +50,7 @@
 #### Phase 1: Environment Setup
 
 - [ ] Install Bun globally
-- [ ] Create `bun.lockb` (replaces package-lock.json)
+- [ ] Create `bun.lock` (replaces package-lock.json)
 - [ ] Update build scripts in package.json
 - [ ] Test build process with Bun
 - [ ] Update CI/CD if applicable

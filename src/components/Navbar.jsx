@@ -6,7 +6,7 @@ export const Navbar = ({ className = '' }) => {
   return (
     <nav
       className={cn(
-        'bg-nav inset-x-0 top-0 flex min-w-full flex-col py-2',
+        'bg-nav fixed inset-x-0 top-0 z-50 flex min-w-full flex-col py-2',
         className
       )}
     >

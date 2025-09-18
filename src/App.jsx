@@ -3,11 +3,13 @@ import { Footer, Hero, HeroContainer, Navbar } from '@/components';
 function App() {
   return (
     <>
-      <div className='relative flex h-screen w-full flex-col'>
+      <div className='relative h-screen w-full'>
         <Navbar />
-        <HeroContainer>
-          <Hero />
-        </HeroContainer>
+        <div className='h-full pt-[54px] pb-[70px]'>
+          <HeroContainer>
+            <Hero />
+          </HeroContainer>
+        </div>
         <Footer />
       </div>
     </>
