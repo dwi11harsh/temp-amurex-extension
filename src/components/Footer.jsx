@@ -1,6 +1,9 @@
 import { cn } from '@/lib/utils';
 import { useUIStore } from '@/store';
-import { IconClock } from '@tabler/icons-react';
+import {
+  IconAlignBoxLeftMiddle,
+  IconAlignBoxLeftMiddleFilled,
+} from '@tabler/icons-react';
 import { MessageSquare } from 'lucide-react';
 
 export const Footer = (className = '') => {
@@ -72,37 +75,45 @@ const SummaryIcon = () => {
       height='20'
       viewBox='0 0 24 24'
       fill='none'
+      stroke='currentColor'
       xmlns='http://www.w3.org/2000/svg'
     >
-      <path
-        d='M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.24853C20 6.77534 19.7893 6.32459 19.4142 6.00001L16.9983 3.75735C16.6232 3.43277 16.1725 3.22205 15.6993 3.22205H10C8.89543 3.22205 8 4.11748 8 5.22205'
-        stroke='currentColor'
-        strokeWidth='1.5'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-      />
-      <path
-        d='M16 4V7H19'
-        stroke='currentColor'
-        strokeWidth='1.5'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-      />
-      <path
-        d='M4 8V20C4 21.1046 4.89543 22 6 22H14C15.1046 22 16 21.1046 16 20'
-        stroke='currentColor'
-        strokeWidth='1.5'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-      />
+      <path d='M4 6h16M4 12h16M4 18h7' strokeWidth='2' strokeLinecap='round' />
     </svg>
   );
 };
 
 const SuggestionsIcon = () => {
-  return <MessageSquare />;
+  const { currentTab } = useUIStore();
+
+  // Use filled icon when suggestions section is open, outline when closed
+  return currentTab === 'Suggestions' ? (
+    <MessageSquare className='fill-current' />
+  ) : (
+    <svg
+      xmlns='http://www.w3.org/2000/svg'
+      width='20'
+      height='20'
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className='lucide lucide-message-square-icon lucide-message-square'
+    >
+      <path d='M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z' />
+    </svg>
+  );
 };
 
 const TranscriptsIcon = () => {
-  return <IconClock stroke={1.5} />;
+  const { currentTab } = useUIStore();
+
+  // Use filled icon when transcript section is open, outline when closed
+  return currentTab === 'Transcript' ? (
+    <IconAlignBoxLeftMiddleFilled stroke={1} />
+  ) : (
+    <IconAlignBoxLeftMiddle stroke={1} />
+  );
 };
