@@ -199,8 +199,8 @@ export const TranscriptView = () => {
         <div className='flex gap-2'>
           <Tooltip content='refresh' position='top' trigger='hover'>
             <Tooltip
-              content='Transcripts refreshed'
-              position='top'
+              content='Transcripts refreshed!'
+              position='bottom'
               trigger='click'
             >
               <button
@@ -213,8 +213,8 @@ export const TranscriptView = () => {
           </Tooltip>
           <Tooltip content='copy' position='top' trigger='hover'>
             <Tooltip
-              content='Copied to clipboard'
-              position='top'
+              content='Copied to clipboard!'
+              position='bottom'
               trigger='click'
             >
               <button
@@ -226,7 +226,11 @@ export const TranscriptView = () => {
             </Tooltip>
           </Tooltip>
           <Tooltip content='download' position='top' trigger='hover'>
-            <Tooltip content='Starting download' position='top' trigger='click'>
+            <Tooltip
+              content='Starting download!'
+              position='bottom'
+              trigger='click'
+            >
               <button
                 onClick={handleDownloadTranscript}
                 className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'

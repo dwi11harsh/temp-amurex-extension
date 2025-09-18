@@ -1,5 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+// Global state to manage tooltip visibility across all instances
+let globalClickActive = false;
 
 export const Tooltip = ({
   children,
@@ -39,8 +42,15 @@ export const Tooltip = ({
     }
   };
 
+  // Effect to hide hover tooltips when click tooltips are active
+  useEffect(() => {
+    if (trigger === 'hover' && globalClickActive) {
+      setIsVisible(false);
+    }
+  }, [globalClickActive, trigger]);
+
   const handleMouseEnter = () => {
-    if (trigger === 'hover') {
+    if (trigger === 'hover' && !globalClickActive) {
       setIsVisible(true);
     }
   };
@@ -53,10 +63,14 @@ export const Tooltip = ({
 
   const handleClick = () => {
     if (trigger === 'click') {
+      // Set global state to hide all hover tooltips
+      globalClickActive = true;
       setIsVisible(true);
+
       // Auto-hide after 2 seconds for click-triggered tooltips
       setTimeout(() => {
         setIsVisible(false);
+        globalClickActive = false;
       }, 2000);
     }
   };
