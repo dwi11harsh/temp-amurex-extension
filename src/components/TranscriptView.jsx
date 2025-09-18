@@ -1,5 +1,4 @@
 import { IconCopy, IconDownload, IconRefresh } from '@tabler/icons-react';
-import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Tooltip } from './Tooltip';
 
@@ -7,15 +6,6 @@ export const TranscriptView = () => {
   const [transcript, setTranscript] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const [notification, setNotification] = useState(null);
-
-  // show notification popup
-  const showNotification = (message) => {
-    setNotification(message);
-    setTimeout(() => {
-      setNotification(null);
-    }, 2000); // Hide after 2 seconds
-  };
 
   // load transcript from storage
   useEffect(() => {
@@ -66,7 +56,6 @@ export const TranscriptView = () => {
 
   const handleRefresh = () => {
     setIsLoading(true);
-    showNotification('Transcripts refreshed');
 
     if (typeof chrome !== 'undefined' && chrome.storage) {
       chrome.storage.local.get(['transcript'], (result) => {
@@ -114,7 +103,6 @@ export const TranscriptView = () => {
         .writeText(transcriptText)
         .then(() => {
           console.log('Transcript copied to clipboard');
-          showNotification('Copied to clipboard');
         })
         .catch((error) => {
           console.error('Failed to copy transcript:', error);
@@ -141,7 +129,6 @@ export const TranscriptView = () => {
     try {
       document.execCommand('copy');
       console.log('Transcript copied to clipboard (fallback method)');
-      showNotification('Copied to clipboard');
     } catch (error) {
       console.error('Failed to copy transcript (fallback method):', error);
     }
@@ -154,8 +141,6 @@ export const TranscriptView = () => {
       console.log('No transcript to download');
       return;
     }
-
-    showNotification('Starting download');
 
     const transcriptText = transcript
       .map(
@@ -198,24 +183,7 @@ export const TranscriptView = () => {
   }
 
   return (
-    <div className='relative flex h-full w-full flex-col'>
-      {/* notification popup */}
-      <AnimatePresence>
-        {notification && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.9 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className='absolute top-4 left-1/2 z-50 -translate-x-1/2 transform'
-          >
-            <div className='rounded-lg bg-neutral-600 px-4 py-2 text-sm font-medium text-white shadow-lg'>
-              {notification}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
+    <div className='flex h-full w-full flex-col'>
       {/* header */}
       <div className='flex flex-shrink-0 items-center justify-between border-b border-neutral-600 p-4'>
         <div>
@@ -229,29 +197,43 @@ export const TranscriptView = () => {
           )}
         </div>
         <div className='flex gap-2'>
-          <Tooltip content='refresh' position='top'>
-            <button
-              onClick={handleRefresh}
-              className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+          <Tooltip content='refresh' position='top' trigger='hover'>
+            <Tooltip
+              content='Transcripts refreshed'
+              position='top'
+              trigger='click'
             >
-              <IconRefresh size={16} />
-            </button>
+              <button
+                onClick={handleRefresh}
+                className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+              >
+                <IconRefresh size={16} />
+              </button>
+            </Tooltip>
           </Tooltip>
-          <Tooltip content='copy' position='top'>
-            <button
-              onClick={handleCopyTranscript}
-              className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+          <Tooltip content='copy' position='top' trigger='hover'>
+            <Tooltip
+              content='Copied to clipboard'
+              position='top'
+              trigger='click'
             >
-              <IconCopy size={16} />
-            </button>
+              <button
+                onClick={handleCopyTranscript}
+                className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+              >
+                <IconCopy size={16} />
+              </button>
+            </Tooltip>
           </Tooltip>
-          <Tooltip content='download' position='top'>
-            <button
-              onClick={handleDownloadTranscript}
-              className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
-            >
-              <IconDownload size={16} />
-            </button>
+          <Tooltip content='download' position='top' trigger='hover'>
+            <Tooltip content='Starting download' position='top' trigger='click'>
+              <button
+                onClick={handleDownloadTranscript}
+                className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+              >
+                <IconDownload size={16} />
+              </button>
+            </Tooltip>
           </Tooltip>
         </div>
       </div>

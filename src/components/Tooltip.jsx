@@ -1,7 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 
-export const Tooltip = ({ children, content, position = 'top' }) => {
+export const Tooltip = ({
+  children,
+  content,
+  position = 'top',
+  trigger = 'hover',
+}) => {
   const [isVisible, setIsVisible] = useState(false);
 
   const getPositionClasses = () => {
@@ -34,11 +39,34 @@ export const Tooltip = ({ children, content, position = 'top' }) => {
     }
   };
 
+  const handleMouseEnter = () => {
+    if (trigger === 'hover') {
+      setIsVisible(true);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (trigger === 'hover') {
+      setIsVisible(false);
+    }
+  };
+
+  const handleClick = () => {
+    if (trigger === 'click') {
+      setIsVisible(true);
+      // Auto-hide after 2 seconds for click-triggered tooltips
+      setTimeout(() => {
+        setIsVisible(false);
+      }, 2000);
+    }
+  };
+
   return (
     <div
       className='relative inline-block'
-      onMouseEnter={() => setIsVisible(true)}
-      onMouseLeave={() => setIsVisible(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onClick={handleClick}
     >
       {children}
 
