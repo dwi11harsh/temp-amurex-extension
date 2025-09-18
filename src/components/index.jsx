@@ -1,3 +1,5 @@
+export * from './AuthComponent';
+export * from './AuthGuard';
 export * from './Footer';
 export * from './Hero';
 export * from './HeroContainer';
