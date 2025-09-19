@@ -84,17 +84,19 @@ export const SummaryContent = ({
   return (
     <div className={`flex h-full flex-col ${className}`}>
       {/* Header */}
-      <div className='flex items-center justify-between border-b border-neutral-600 p-3'>
-        <h3 className='text-lg font-semibold text-neutral-400'>{title}</h3>
+      <div className='flex items-center justify-between border-b border-[var(--color-neutral-600)] p-3'>
+        <h3 className='text-lg font-semibold text-[var(--color-neutral-400)]'>
+          {title}
+        </h3>
         <div className='flex items-center space-x-2'>
           {/* Copy button */}
           <button
             onClick={handleCopy}
-            className='rounded-md p-2 text-neutral-400 transition-colors hover:bg-neutral-700 hover:text-white'
+            className='rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
             title='Copy to clipboard'
           >
             {copySuccess ? (
-              <IconCheck size={16} className='text-green-500' />
+              <IconCheck size={16} className='text-[var(--color-green-500)]' />
             ) : (
               <IconCopy size={16} />
             )}
@@ -105,8 +107,8 @@ export const SummaryContent = ({
             onClick={handleEditToggle}
             className={`rounded-md p-2 transition-colors ${
               isCurrentlyEditing
-                ? 'bg-purple-500/10 text-purple-500'
-                : 'text-neutral-400 hover:bg-neutral-700 hover:text-white'
+                ? 'bg-[var(--color-purple-500)]/10 text-[var(--color-purple-500)]'
+                : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-700)] hover:text-white'
             }`}
             title={isCurrentlyEditing ? 'Save changes' : 'Edit content'}
           >
@@ -126,7 +128,7 @@ export const SummaryContent = ({
           onBlur={handleBlur}
           className={`min-h-[200px] w-full ${
             isCurrentlyEditing
-              ? 'rounded-md bg-neutral-800/50 p-2 outline-2 outline-purple-500/50'
+              ? 'rounded-md bg-[var(--color-neutral-800)]/50 p-2 outline-2 outline-[var(--color-purple-500)]/50'
               : 'prose prose-invert prose-sm max-w-none'
           }`}
           style={{
@@ -144,13 +146,13 @@ export const SummaryContent = ({
 
         {/* Edit mode instructions */}
         {isCurrentlyEditing && (
-          <div className='mt-2 text-xs text-neutral-500'>
+          <div className='mt-2 text-xs text-[var(--color-neutral-500)]'>
             Press{' '}
-            <kbd className='rounded bg-neutral-700 px-1 py-0.5 text-xs'>
+            <kbd className='rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs'>
               Ctrl+Enter
             </kbd>{' '}
             to save,
-            <kbd className='ml-1 rounded bg-neutral-700 px-1 py-0.5 text-xs'>
+            <kbd className='ml-1 rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs'>
               Esc
             </kbd>{' '}
             to cancel

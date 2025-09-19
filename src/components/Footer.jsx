@@ -10,7 +10,7 @@ export const Footer = (className = '') => {
   return (
     <footer
       className={cn(
-        'bg-footer fixed inset-x-0 bottom-0 z-50 flex h-[70px] min-w-full items-center justify-center text-neutral-400',
+        'bg-footer fixed inset-x-0 bottom-0 z-50 flex h-[70px] min-w-full items-center justify-center text-[var(--color-neutral-400)]',
         className
       )}
     >
@@ -56,8 +56,8 @@ const FooterButtons = () => {
           className={cn(
             'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-3 py-2 transition-colors hover:cursor-pointer',
             currentTab === btn.tabId
-              ? 'bg-[#9334E9]/10 text-[#9334E9]'
-              : 'hover:bg-[#9334E9]/10 hover:text-[#9334E9]'
+              ? 'bg-[var(--color-brand-primary-10)] text-[var(--color-brand-primary)]'
+              : 'hover:bg-[var(--color-brand-primary-10)] hover:text-[var(--color-brand-primary)]'
           )}
         >
           <div className='flex items-center justify-center'>{btn.svg()}</div>

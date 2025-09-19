@@ -134,17 +134,17 @@ export const EmailModal = ({
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
       <div
-        className={`mx-4 w-full max-w-md rounded-lg border border-neutral-600 bg-neutral-900 p-6 ${className}`}
+        className={`mx-4 w-full max-w-md rounded-lg border border-[var(--color-neutral-600)] bg-[var(--color-neutral-900)] p-6 ${className}`}
       >
         {/* Header */}
         <div className='mb-4 flex items-center justify-between'>
           <div className='flex items-center space-x-2'>
-            <IconMail size={20} className='text-neutral-400' />
+            <IconMail size={20} className='text-[var(--color-neutral-400)]' />
             <h3 className='text-lg font-semibold text-white'>Email Summary</h3>
           </div>
           <button
             onClick={onClose}
-            className='rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-700 hover:text-white'
+            className='rounded-md p-1 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
           >
             <IconX size={16} />
           </button>
@@ -159,22 +159,24 @@ export const EmailModal = ({
               onChange={(e) => setNewEmail(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder='colleague@company.com'
-              className='flex-1 rounded-md border border-neutral-600 bg-neutral-800 px-3 py-2 text-white placeholder-neutral-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none'
+              className='flex-1 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-neutral-800)] px-3 py-2 text-white placeholder-[var(--color-neutral-400)] focus:border-transparent focus:ring-2 focus:ring-[var(--color-purple-500)] focus:outline-none'
             />
             <button
               onClick={handleAddEmail}
-              className='rounded-md bg-purple-600 px-3 py-2 text-white transition-colors hover:bg-purple-700'
+              className='rounded-md bg-[var(--color-purple-600)] px-3 py-2 text-white transition-colors hover:bg-[var(--color-purple-700)]'
             >
               <IconPlus size={16} />
             </button>
           </div>
-          {error && <p className='mt-1 text-sm text-red-400'>{error}</p>}
+          {error && (
+            <p className='mt-1 text-sm text-[var(--color-red-400)]'>{error}</p>
+          )}
         </div>
 
         {/* Email List */}
         <div className='mb-4 max-h-48 overflow-y-auto'>
           {emails.length === 0 ? (
-            <p className='py-4 text-center text-sm text-neutral-400'>
+            <p className='py-4 text-center text-sm text-[var(--color-neutral-400)]'>
               No participants found. Add email addresses above.
             </p>
           ) : (
@@ -182,23 +184,26 @@ export const EmailModal = ({
               {emails.map((emailData) => (
                 <div
                   key={emailData.email}
-                  className='flex items-center justify-between rounded-md bg-neutral-800 p-2'
+                  className='flex items-center justify-between rounded-md bg-[var(--color-neutral-800)] p-2'
                 >
                   <div className='flex items-center space-x-2'>
                     <input
                       type='checkbox'
                       checked={emailData.checked}
                       onChange={() => handleToggleEmail(emailData.email)}
-                      className='h-4 w-4 rounded border-neutral-600 bg-neutral-700 text-purple-600 focus:ring-purple-500'
+                      className='h-4 w-4 rounded border-[var(--color-neutral-600)] bg-[var(--color-neutral-700)] text-[var(--color-purple-600)] focus:ring-[var(--color-purple-500)]'
                     />
-                    <IconUser size={16} className='text-neutral-400' />
+                    <IconUser
+                      size={16}
+                      className='text-[var(--color-neutral-400)]'
+                    />
                     <span className='text-sm text-white'>
                       {emailData.email}
                     </span>
                   </div>
                   <button
                     onClick={() => handleRemoveEmail(emailData.email)}
-                    className='rounded p-1 text-neutral-400 transition-colors hover:bg-neutral-700 hover:text-red-400'
+                    className='rounded p-1 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-[var(--color-red-400)]'
                   >
                     <IconX size={14} />
                   </button>
@@ -210,7 +215,7 @@ export const EmailModal = ({
 
         {/* Send Button */}
         <div className='flex items-center justify-between'>
-          <span className='text-sm text-neutral-400'>
+          <span className='text-sm text-[var(--color-neutral-400)]'>
             {selectedCount} email{selectedCount !== 1 ? 's' : ''} selected
           </span>
           <button
@@ -218,12 +223,12 @@ export const EmailModal = ({
             disabled={isLoading || selectedCount === 0}
             className={`flex items-center space-x-2 rounded-md px-4 py-2 transition-colors ${
               sendSuccess
-                ? 'bg-green-600 text-white'
+                ? 'bg-[var(--color-green-600)] text-white'
                 : isLoading
-                  ? 'cursor-not-allowed bg-neutral-600 text-neutral-400'
+                  ? 'cursor-not-allowed bg-[var(--color-neutral-600)] text-[var(--color-neutral-400)]'
                   : selectedCount === 0
-                    ? 'cursor-not-allowed bg-neutral-600 text-neutral-400'
-                    : 'bg-purple-600 text-white hover:bg-purple-700'
+                    ? 'cursor-not-allowed bg-[var(--color-neutral-600)] text-[var(--color-neutral-400)]'
+                    : 'bg-[var(--color-purple-600)] text-white hover:bg-[var(--color-purple-700)]'
             }`}
           >
             {sendSuccess ? (
@@ -233,7 +238,7 @@ export const EmailModal = ({
               </>
             ) : isLoading ? (
               <>
-                <div className='h-4 w-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent' />
+                <div className='h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-neutral-400)] border-t-transparent' />
                 <span>Sending...</span>
               </>
             ) : (

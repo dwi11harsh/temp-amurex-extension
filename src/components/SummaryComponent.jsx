@@ -122,15 +122,15 @@ export const SummaryComponent = () => {
     return (
       <div className='flex h-full w-full flex-col items-center justify-center gap-3 p-6'>
         <div className='flex flex-col items-center space-y-4 text-center'>
-          <IconAlertCircle size={48} className='text-red-500' />
+          <IconAlertCircle size={48} className='text-[var(--color-red-500)]' />
           <div>
             <h3 className='mb-2 text-lg font-semibold text-white'>
               Error Loading Summary
             </h3>
-            <p className='mb-4 text-neutral-400'>{error}</p>
+            <p className='mb-4 text-[var(--color-neutral-400)]'>{error}</p>
             <button
               onClick={handleRetry}
-              className='flex items-center space-x-2 rounded-md bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-700'
+              className='flex items-center space-x-2 rounded-md bg-[var(--color-purple-600)] px-4 py-2 text-white transition-colors hover:bg-[var(--color-purple-700)]'
             >
               <IconRefresh size={16} />
               <span>Try Again</span>
@@ -146,19 +146,19 @@ export const SummaryComponent = () => {
     return (
       <div className='flex h-full w-full flex-col items-center justify-center gap-3 p-6'>
         <div className='flex flex-col items-center space-y-4 text-center'>
-          <div className='flex h-16 w-16 items-center justify-center rounded-full bg-neutral-800'>
+          <div className='flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-neutral-800)]'>
             <span className='text-2xl'>📝</span>
           </div>
           <div>
             <h3 className='mb-2 text-lg font-semibold text-white'>
               No Summary Available
             </h3>
-            <p className='mb-4 text-neutral-400'>
+            <p className='mb-4 text-[var(--color-neutral-400)]'>
               No transcript data found to generate a summary.
             </p>
             <button
               onClick={handleRetry}
-              className='flex items-center space-x-2 rounded-md bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-700'
+              className='flex items-center space-x-2 rounded-md bg-[var(--color-purple-600)] px-4 py-2 text-white transition-colors hover:bg-[var(--color-purple-700)]'
             >
               <IconRefresh size={16} />
               <span>Refresh</span>
@@ -182,7 +182,7 @@ export const SummaryComponent = () => {
       />
 
       {/* Action Items Section */}
-      <div className='h-full w-full rounded-md border border-neutral-600'>
+      <div className='h-full w-full rounded-md border border-[var(--color-neutral-600)]'>
         <SummaryContent
           content={actionItems}
           isEditing={editingSection === 'actionItems'}
@@ -194,7 +194,7 @@ export const SummaryComponent = () => {
       </div>
 
       {/* Summary Section */}
-      <div className='h-full w-full rounded-md border border-neutral-600'>
+      <div className='h-full w-full rounded-md border border-[var(--color-neutral-600)]'>
         <SummaryContent
           content={summary}
           isEditing={editingSection === 'summary'}

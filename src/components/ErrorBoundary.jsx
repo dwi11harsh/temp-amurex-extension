@@ -60,14 +60,14 @@ class ErrorBoundary extends Component {
         this.state.error?.message?.includes('cookie');
 
       return (
-        <div className='flex min-h-screen items-center justify-center bg-[#0E0F0F] p-4'>
+        <div className='flex min-h-screen items-center justify-center bg-[var(--color-background-dark)] p-4'>
           <div className='w-full max-w-md'>
-            <div className='rounded-xl border border-red-500/30 bg-red-900/20 p-8 shadow-2xl'>
+            <div className='rounded-xl border border-[var(--color-red-500)]/30 bg-[var(--color-red-900)]/20 p-8 shadow-2xl'>
               {/* Error Icon */}
               <div className='mb-6 flex justify-center'>
-                <div className='flex h-16 w-16 items-center justify-center rounded-full bg-red-500/20'>
+                <div className='flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-red-500)]/20'>
                   <svg
-                    className='h-8 w-8 text-red-400'
+                    className='h-8 w-8 text-[var(--color-red-400)]'
                     fill='none'
                     stroke='currentColor'
                     viewBox='0 0 24 24'
@@ -89,7 +89,7 @@ class ErrorBoundary extends Component {
                     ? 'Authentication Error'
                     : 'Something went wrong'}
                 </h2>
-                <p className='mt-2 text-sm text-gray-400'>
+                <p className='mt-2 text-sm text-[var(--color-gray-400)]'>
                   {isAuthError
                     ? 'There was a problem with your authentication session.'
                     : 'An unexpected error occurred in the extension.'}
@@ -97,8 +97,8 @@ class ErrorBoundary extends Component {
               </div>
 
               {/* Error Message */}
-              <div className='mb-6 rounded-lg bg-gray-800/50 p-4'>
-                <p className='text-sm text-gray-300'>
+              <div className='mb-6 rounded-lg bg-[var(--color-gray-800)]/50 p-4'>
+                <p className='text-sm text-[var(--color-gray-300)]'>
                   {isAuthError
                     ? AUTH_ERRORS.UNKNOWN_ERROR
                     : this.state.error?.message ||
@@ -110,14 +110,14 @@ class ErrorBoundary extends Component {
               <div className='space-y-3'>
                 <button
                   onClick={this.handleRetry}
-                  className='w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900 focus:outline-none'
+                  className='w-full rounded-lg bg-[var(--color-blue-600)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-blue-700)] focus:ring-2 focus:ring-[var(--color-blue-500)] focus:ring-offset-2 focus:ring-offset-[var(--color-gray-900)] focus:outline-none'
                 >
                   Try Again
                 </button>
 
                 <button
                   onClick={this.handleReload}
-                  className='w-full rounded-lg border border-gray-600 bg-transparent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:ring-offset-gray-900 focus:outline-none'
+                  className='w-full rounded-lg border border-[var(--color-gray-600)] bg-transparent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-gray-800)] focus:ring-2 focus:ring-[var(--color-gray-500)] focus:ring-offset-2 focus:ring-offset-[var(--color-gray-900)] focus:outline-none'
                 >
                   Reload Extension
                 </button>
@@ -125,7 +125,7 @@ class ErrorBoundary extends Component {
 
               {/* Help Text */}
               <div className='mt-6 text-center'>
-                <p className='text-xs text-gray-500'>
+                <p className='text-xs text-[var(--color-gray-500)]'>
                   If this problem persists, please contact support or try
                   signing in again.
                 </p>
@@ -134,10 +134,10 @@ class ErrorBoundary extends Component {
               {/* Development Error Details (only in development) */}
               {process.env.NODE_ENV === 'development' && this.state.error && (
                 <details className='mt-4'>
-                  <summary className='cursor-pointer text-sm text-gray-400 hover:text-gray-300'>
+                  <summary className='cursor-pointer text-sm text-[var(--color-gray-400)] hover:text-[var(--color-gray-300)]'>
                     Error Details (Development)
                   </summary>
-                  <div className='mt-2 rounded bg-gray-900 p-3 text-xs text-gray-300'>
+                  <div className='mt-2 rounded bg-[var(--color-gray-900)] p-3 text-xs text-[var(--color-gray-300)]'>
                     <pre className='break-words whitespace-pre-wrap'>
                       {this.state.error.stack}
                     </pre>

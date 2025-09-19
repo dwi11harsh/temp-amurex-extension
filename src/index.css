@@ -44,6 +44,45 @@
   --color-nav: var(--color-header-clr);
   --color-footer: var(--color-footer-clr);
   --color-hero: var(--hero-clr);
+
+  /* neutral colors */
+  --color-neutral-400: var(--color-neutral-400);
+  --color-neutral-500: var(--color-neutral-500);
+  --color-neutral-600: var(--color-neutral-600);
+  --color-neutral-700: var(--color-neutral-700);
+  --color-neutral-800: var(--color-neutral-800);
+  --color-neutral-900: var(--color-neutral-900);
+  --color-neutral-950: var(--color-neutral-950);
+
+  /* gray colors */
+  --color-gray-300: var(--color-gray-300);
+  --color-gray-400: var(--color-gray-400);
+  --color-gray-500: var(--color-gray-500);
+  --color-gray-600: var(--color-gray-600);
+  --color-gray-800: var(--color-gray-800);
+  --color-gray-900: var(--color-gray-900);
+
+  /* semantic colors */
+  --color-red-400: var(--color-red-400);
+  --color-red-500: var(--color-red-500);
+  --color-red-900: var(--color-red-900);
+
+  --color-green-500: var(--color-green-500);
+  --color-green-600: var(--color-green-600);
+
+  --color-blue-500: var(--color-blue-500);
+  --color-blue-600: var(--color-blue-600);
+  --color-blue-700: var(--color-blue-700);
+
+  --color-purple-500: var(--color-purple-500);
+  --color-purple-600: var(--color-purple-600);
+  --color-purple-700: var(--color-purple-700);
+
+  /* brand colors */
+  --color-brand-primary: var(--color-brand-primary);
+  --color-brand-primary-10: var(--color-brand-primary-10);
+  --color-background-dark: var(--color-background-dark);
+  --color-card-dark: var(--color-card-dark);
 }
 
 :root {
@@ -84,6 +123,45 @@
   --color-header-clr: black;
   --color-footer-clr: var(--color-neutral-950);
   --color-hero-clr: var(--color-neutral-800);
+
+  /* neutral colors */
+  --color-neutral-400: oklch(0.556 0 0);
+  --color-neutral-500: oklch(0.5 0 0);
+  --color-neutral-600: oklch(0.4 0 0);
+  --color-neutral-700: oklch(0.3 0 0);
+  --color-neutral-800: oklch(0.2 0 0);
+  --color-neutral-900: oklch(0.1 0 0);
+  --color-neutral-950: oklch(0.05 0 0);
+
+  /* gray colors */
+  --color-gray-300: oklch(0.7 0 0);
+  --color-gray-400: oklch(0.556 0 0);
+  --color-gray-500: oklch(0.5 0 0);
+  --color-gray-600: oklch(0.4 0 0);
+  --color-gray-800: oklch(0.2 0 0);
+  --color-gray-900: oklch(0.1 0 0);
+
+  /* semantic colors */
+  --color-red-400: oklch(0.7 0.15 20);
+  --color-red-500: oklch(0.6 0.2 20);
+  --color-red-900: oklch(0.2 0.1 20);
+
+  --color-green-500: oklch(0.6 0.15 140);
+  --color-green-600: oklch(0.5 0.15 140);
+
+  --color-blue-500: oklch(0.6 0.15 240);
+  --color-blue-600: oklch(0.5 0.15 240);
+  --color-blue-700: oklch(0.4 0.15 240);
+
+  --color-purple-500: oklch(0.6 0.15 300);
+  --color-purple-600: oklch(0.5 0.15 300);
+  --color-purple-700: oklch(0.4 0.15 300);
+
+  /* brand colors */
+  --color-brand-primary: #9334e9;
+  --color-brand-primary-10: #9334e910;
+  --color-background-dark: #0e0f0f;
+  --color-card-dark: #1a1a1a;
 }
 
 .dark {
@@ -123,6 +201,45 @@
   --color-header-clr: black;
   --color-footer-clr: var(--color-neutral-950);
   --color-hero-clr: var(--color-neutral-800);
+
+  /* neutral colors */
+  --color-neutral-400: oklch(0.556 0 0);
+  --color-neutral-500: oklch(0.5 0 0);
+  --color-neutral-600: oklch(0.4 0 0);
+  --color-neutral-700: oklch(0.3 0 0);
+  --color-neutral-800: oklch(0.2 0 0);
+  --color-neutral-900: oklch(0.1 0 0);
+  --color-neutral-950: oklch(0.05 0 0);
+
+  /* gray colors */
+  --color-gray-300: oklch(0.7 0 0);
+  --color-gray-400: oklch(0.556 0 0);
+  --color-gray-500: oklch(0.5 0 0);
+  --color-gray-600: oklch(0.4 0 0);
+  --color-gray-800: oklch(0.2 0 0);
+  --color-gray-900: oklch(0.1 0 0);
+
+  /* semantic colors */
+  --color-red-400: oklch(0.7 0.15 20);
+  --color-red-500: oklch(0.6 0.2 20);
+  --color-red-900: oklch(0.2 0.1 20);
+
+  --color-green-500: oklch(0.6 0.15 140);
+  --color-green-600: oklch(0.5 0.15 140);
+
+  --color-blue-500: oklch(0.6 0.15 240);
+  --color-blue-600: oklch(0.5 0.15 240);
+  --color-blue-700: oklch(0.4 0.15 240);
+
+  --color-purple-500: oklch(0.6 0.15 300);
+  --color-purple-600: oklch(0.5 0.15 300);
+  --color-purple-700: oklch(0.4 0.15 300);
+
+  /* brand colors */
+  --color-brand-primary: #9334e9;
+  --color-brand-primary-10: #9334e910;
+  --color-background-dark: #0e0f0f;
+  --color-card-dark: #1a1a1a;
 }
 
 @layer base {

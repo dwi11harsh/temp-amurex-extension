@@ -104,7 +104,8 @@ export const SummaryActions = ({
       icon: copySuccess ? IconCheck : IconCopy,
       onClick: handleCopy,
       success: copySuccess,
-      className: 'text-neutral-400 hover:text-white hover:bg-neutral-800',
+      className:
+        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
     {
       id: 'download',
@@ -112,7 +113,8 @@ export const SummaryActions = ({
       icon: downloadSuccess ? IconCheck : IconDownload,
       onClick: handleDownload,
       success: downloadSuccess,
-      className: 'text-neutral-400 hover:text-white hover:bg-neutral-800',
+      className:
+        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
     {
       id: 'email',
@@ -120,7 +122,8 @@ export const SummaryActions = ({
       icon: IconMail,
       onClick: handleEmail,
       success: false,
-      className: 'text-neutral-400 hover:text-white hover:bg-neutral-800',
+      className:
+        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
     {
       id: 'share',
@@ -128,7 +131,8 @@ export const SummaryActions = ({
       icon: IconShare,
       onClick: handleShare,
       success: false,
-      className: 'text-neutral-400 hover:text-white hover:bg-neutral-800',
+      className:
+        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
   ];
 
@@ -142,18 +146,20 @@ export const SummaryActions = ({
           <button
             key={button.id}
             onClick={button.onClick}
-            className={`flex w-full items-center justify-between rounded-md border border-neutral-600 bg-inherit transition-colors ${
+            className={`flex w-full items-center justify-between rounded-md border border-[var(--color-neutral-600)] bg-inherit transition-colors ${
               button.success
-                ? 'border-green-500/50 bg-green-500/10 text-green-500'
+                ? 'border-[var(--color-green-500)]/50 bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
                 : button.className
-            } hover:bg-neutral-800 [&>*]:mx-4 [&>*]:my-2`}
+            } hover:bg-[var(--color-neutral-800)] [&>*]:mx-4 [&>*]:my-2`}
             title={button.label}
           >
             <div className='flex items-center justify-center'>
               <IconComponent
                 size={20}
                 stroke={1}
-                className={button.success ? 'text-green-500' : ''}
+                className={
+                  button.success ? 'text-[var(--color-green-500)]' : ''
+                }
               />
             </div>
             <span className='text-xs'>
@@ -200,13 +206,13 @@ export const SummaryActionsCompact = ({
         onClick={handleCopy}
         className={`rounded-md p-2 transition-colors ${
           copySuccess
-            ? 'bg-green-500/10 text-green-500'
-            : 'text-neutral-400 hover:bg-neutral-700 hover:text-white'
+            ? 'bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
+            : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-700)] hover:text-white'
         }`}
         title='Copy to clipboard'
       >
         {copySuccess ? (
-          <IconCheck size={16} className='text-green-500' />
+          <IconCheck size={16} className='text-[var(--color-green-500)]' />
         ) : (
           <IconCopy size={16} />
         )}
@@ -214,7 +220,7 @@ export const SummaryActionsCompact = ({
 
       <button
         onClick={() => onDownload({ summary, actionItems })}
-        className='rounded-md p-2 text-neutral-400 transition-colors hover:bg-neutral-700 hover:text-white'
+        className='rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
         title='Download'
       >
         <IconDownload size={16} />
@@ -222,7 +228,7 @@ export const SummaryActionsCompact = ({
 
       <button
         onClick={() => onEmail({ summary, actionItems })}
-        className='rounded-md p-2 text-neutral-400 transition-colors hover:bg-neutral-700 hover:text-white'
+        className='rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
         title='Email'
       >
         <IconMail size={16} />

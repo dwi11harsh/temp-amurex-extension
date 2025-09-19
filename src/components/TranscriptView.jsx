@@ -177,7 +177,9 @@ export const TranscriptView = () => {
   if (isLoading) {
     return (
       <div className='flex h-full w-full flex-col items-center justify-center'>
-        <div className='text-neutral-400'>Loading transcript...</div>
+        <div className='text-[var(--color-neutral-400)]'>
+          Loading transcript...
+        </div>
       </div>
     );
   }
@@ -185,13 +187,13 @@ export const TranscriptView = () => {
   return (
     <div className='flex h-full w-full flex-col'>
       {/* header */}
-      <div className='flex flex-shrink-0 items-center justify-between border-b border-neutral-600 p-4'>
+      <div className='flex flex-shrink-0 items-center justify-between border-b border-[var(--color-neutral-600)] p-4'>
         <div>
-          <h3 className='text-lg font-semibold text-neutral-300'>
+          <h3 className='text-lg font-semibold text-[var(--color-neutral-300)]'>
             Live Transcript
           </h3>
           {lastUpdated && (
-            <p className='text-xs text-neutral-500'>
+            <p className='text-xs text-[var(--color-neutral-500)]'>
               Last updated: {lastUpdated.toLocaleTimeString()}
             </p>
           )}
@@ -205,7 +207,7 @@ export const TranscriptView = () => {
             >
               <button
                 onClick={handleRefresh}
-                className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+                className='rounded-md border border-[var(--color-neutral-600)] bg-inherit p-2 text-[var(--color-neutral-400)] hover:cursor-pointer hover:bg-[var(--color-neutral-800)]'
               >
                 <IconRefresh size={16} />
               </button>
@@ -219,7 +221,7 @@ export const TranscriptView = () => {
             >
               <button
                 onClick={handleCopyTranscript}
-                className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+                className='rounded-md border border-[var(--color-neutral-600)] bg-inherit p-2 text-[var(--color-neutral-400)] hover:cursor-pointer hover:bg-[var(--color-neutral-800)]'
               >
                 <IconCopy size={16} />
               </button>
@@ -233,7 +235,7 @@ export const TranscriptView = () => {
             >
               <button
                 onClick={handleDownloadTranscript}
-                className='rounded-md border border-neutral-600 bg-inherit p-2 text-neutral-400 hover:cursor-pointer hover:bg-neutral-800'
+                className='rounded-md border border-[var(--color-neutral-600)] bg-inherit p-2 text-[var(--color-neutral-400)] hover:cursor-pointer hover:bg-[var(--color-neutral-800)]'
               >
                 <IconDownload size={16} />
               </button>
@@ -246,7 +248,7 @@ export const TranscriptView = () => {
       <div className='min-h-0 flex-1 overflow-y-auto p-4'>
         {transcript.length === 0 ? (
           <div className='flex h-full items-center justify-center'>
-            <div className='text-center text-neutral-400'>
+            <div className='text-center text-[var(--color-neutral-400)]'>
               <p>No transcript available yet.</p>
               <p className='mt-2 text-sm'>
                 Join a Google Meet to start capturing transcripts.
@@ -258,17 +260,17 @@ export const TranscriptView = () => {
             {transcript.map((entry, index) => (
               <div
                 key={index}
-                className='rounded-md border border-neutral-600 p-3'
+                className='rounded-md border border-[var(--color-neutral-600)] p-3'
               >
                 <div className='mb-2 flex items-center justify-between'>
-                  <span className='font-medium text-neutral-300'>
+                  <span className='font-medium text-[var(--color-neutral-300)]'>
                     {entry.personName}
                   </span>
-                  <span className='text-xs text-neutral-500'>
+                  <span className='text-xs text-[var(--color-neutral-500)]'>
                     {entry.timeStamp}
                   </span>
                 </div>
-                <p className='text-sm leading-relaxed text-neutral-400'>
+                <p className='text-sm leading-relaxed text-[var(--color-neutral-400)]'>
                   {entry.personTranscript}
                 </p>
               </div>
@@ -278,8 +280,8 @@ export const TranscriptView = () => {
       </div>
 
       {/* footer */}
-      <div className='flex-shrink-0 border-t border-neutral-600 p-4'>
-        <div className='text-center text-xs text-neutral-500'>
+      <div className='flex-shrink-0 border-t border-[var(--color-neutral-600)] p-4'>
+        <div className='text-center text-xs text-[var(--color-neutral-500)]'>
           {transcript.length} transcript entries captured
         </div>
       </div>

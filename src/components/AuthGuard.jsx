@@ -38,7 +38,7 @@ const AuthGuard = ({ children }) => {
   // Show loading state while checking authentication
   if (isChecking || isLoading || !isInitialized) {
     return (
-      <div className='flex h-screen w-full items-center justify-center bg-[#0E0F0F]'>
+      <div className='flex h-screen w-full items-center justify-center bg-[var(--color-background-dark)]'>
         <div className='flex flex-col items-center space-y-4'>
           {/* Amurex Logo */}
           <div className='flex items-center space-x-2'>
@@ -53,7 +53,9 @@ const AuthGuard = ({ children }) => {
           {/* Loading Spinner */}
           <div className='flex items-center space-x-2'>
             <div className='h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent'></div>
-            <p className='text-sm text-gray-400'>Checking authentication...</p>
+            <p className='text-sm text-[var(--color-gray-400)]'>
+              Checking authentication...
+            </p>
           </div>
         </div>
       </div>

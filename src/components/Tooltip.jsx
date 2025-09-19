@@ -93,7 +93,7 @@ export const Tooltip = ({
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className={`absolute z-50 ${getPositionClasses()}`}
           >
-            <div className='relative rounded-md bg-neutral-700 px-2 py-1 text-xs text-white shadow-lg'>
+            <div className='relative rounded-md bg-[var(--color-neutral-700)] px-2 py-1 text-xs text-white shadow-lg'>
               {content}
               {/* Arrow */}
               <div

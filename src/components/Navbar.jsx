@@ -18,7 +18,9 @@ export const Navbar = ({ className = '' }) => {
             alt='Amurex'
             className='h-10 w-10'
           />
-          <h2 className='text-lg font-semibold text-neutral-300'>Amurex</h2>
+          <h2 className='text-lg font-semibold text-[var(--color-neutral-300)]'>
+            Amurex
+          </h2>
         </div>
         <div>
           <Button
@@ -27,7 +29,7 @@ export const Navbar = ({ className = '' }) => {
           >
             <IconSettings
               stroke={2}
-              className='h-full w-full text-neutral-500'
+              className='h-full w-full text-[var(--color-neutral-500)]'
             />
           </Button>
         </div>

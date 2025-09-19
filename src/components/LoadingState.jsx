@@ -30,7 +30,7 @@ export const LoadingState = ({
   const getLoadingIcon = () => {
     return (
       <svg
-        className='h-5 w-5 animate-spin text-neutral-400'
+        className='h-5 w-5 animate-spin text-[var(--color-neutral-400)]'
         xmlns='http://www.w3.org/2000/svg'
         fill='none'
         viewBox='0 0 24 24'
@@ -58,7 +58,7 @@ export const LoadingState = ({
     >
       <div className='mb-4 flex items-center space-x-3'>
         {getLoadingIcon()}
-        <span className='text-sm font-medium text-neutral-400'>
+        <span className='text-sm font-medium text-[var(--color-neutral-400)]'>
           {getLoadingMessage()}
         </span>
       </div>
@@ -66,15 +66,15 @@ export const LoadingState = ({
       {/* Loading dots animation */}
       <div className='flex space-x-1'>
         <div
-          className='h-2 w-2 animate-bounce rounded-full bg-neutral-500'
+          className='h-2 w-2 animate-bounce rounded-full bg-[var(--color-neutral-500)]'
           style={{ animationDelay: '0ms' }}
         />
         <div
-          className='h-2 w-2 animate-bounce rounded-full bg-neutral-500'
+          className='h-2 w-2 animate-bounce rounded-full bg-[var(--color-neutral-500)]'
           style={{ animationDelay: '150ms' }}
         />
         <div
-          className='h-2 w-2 animate-bounce rounded-full bg-neutral-500'
+          className='h-2 w-2 animate-bounce rounded-full bg-[var(--color-neutral-500)]'
           style={{ animationDelay: '300ms' }}
         />
       </div>
