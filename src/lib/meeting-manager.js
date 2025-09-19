@@ -91,13 +91,24 @@ export class MeetingManager {
     this.setupMeetingEndDetection(meetingEndIconData);
   }
 
+  // generate unique meeting ID
+  generateMeetingId() {
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 15);
+    return `meet_${timestamp}_${random}`;
+  }
+
   // save meeting metadata
   saveMeetingMetadata() {
+    const meetingId = this.generateMeetingId();
     chrome.storage.local.set({
+      mId: meetingId,
       userName: this.userName,
       meetingStartTimeStamp: this.meetingStartTimeStamp,
       meetingTitle: this.meetingTitle,
+      platform: 'gmeet',
     });
+    console.log('Meeting metadata saved with ID:', meetingId);
   }
 
   // capture username

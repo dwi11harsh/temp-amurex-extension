@@ -1,96 +1,218 @@
-import { IconDownload, IconEdit } from '@tabler/icons-react';
+import {
+  EmailModal,
+  LoadingState,
+  SummaryActions,
+  SummaryContent,
+} from '@/components';
+import { useSummaryStore } from '@/store';
+import { IconAlertCircle, IconRefresh } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
+
+/**
+ * SummaryComponent - Main component for summary functionality
+ * Integrates all summary-related components and manages state
+ */
 
 export const SummaryComponent = () => {
-  return (
-    <div className='flex h-full w-full flex-col items-center justify-center gap-3'>
-      <SummaryButtons />
-      {/* Action Items */}
-      <div className='h-full w-full rounded-md border border-neutral-600'>
-        <div className='flex flex-col items-center'>
-          <div className='my-2 flex w-full items-center justify-between px-3'>
-            <h3 className='text-lg font-semibold text-neutral-400'>
-              Action Items
+  const {
+    // State
+    isLoading,
+    summary,
+    actionItems,
+    error,
+    isEditing,
+
+    // Actions
+    initializeSummary,
+    setError,
+    clearError,
+    setEditMode,
+    updateSummary,
+    updateActionItems,
+  } = useSummaryStore();
+
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [editingSection, setEditingSection] = useState(null);
+
+  // Initialize summary when component mounts
+  useEffect(() => {
+    const loadSummary = async () => {
+      try {
+        await initializeSummary();
+      } catch (error) {
+        console.error('Failed to initialize summary:', error);
+      }
+    };
+
+    loadSummary();
+  }, [initializeSummary]);
+
+  // Handle copy action
+  const handleCopy = (data) => {
+    console.log('Copy action:', data);
+    // Analytics tracking could be added here
+  };
+
+  // Handle download action
+  const handleDownload = (data) => {
+    console.log('Download action:', data);
+    // Analytics tracking could be added here
+  };
+
+  // Handle email action
+  const handleEmail = (data) => {
+    setEmailModalOpen(true);
+    console.log('Email action:', data);
+  };
+
+  // Handle share action
+  const handleShare = (data) => {
+    console.log('Share action:', data);
+    // Analytics tracking could be added here
+  };
+
+  // Handle email send
+  const handleSendEmail = async (emailData) => {
+    try {
+      // This would integrate with the email service
+      console.log('Sending email:', emailData);
+      // For now, just simulate success
+      return Promise.resolve();
+    } catch (error) {
+      throw new Error('Failed to send email');
+    }
+  };
+
+  // Handle edit mode
+  const handleEdit = (section, isEditing) => {
+    setEditingSection(isEditing ? section : null);
+    setEditMode(isEditing);
+  };
+
+  // Handle content update
+  const handleUpdateSummary = (newContent) => {
+    updateSummary(newContent);
+  };
+
+  const handleUpdateActionItems = (newContent) => {
+    updateActionItems(newContent);
+  };
+
+  // Handle retry
+  const handleRetry = async () => {
+    clearError();
+    try {
+      await initializeSummary();
+    } catch (error) {
+      console.error('Retry failed:', error);
+    }
+  };
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className='flex h-full w-full flex-col items-center justify-center gap-3'>
+        <LoadingState type='summary' />
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className='flex h-full w-full flex-col items-center justify-center gap-3 p-6'>
+        <div className='flex flex-col items-center space-y-4 text-center'>
+          <IconAlertCircle size={48} className='text-red-500' />
+          <div>
+            <h3 className='mb-2 text-lg font-semibold text-white'>
+              Error Loading Summary
             </h3>
-            <div className='flex items-center justify-between gap-3 text-neutral-400'>
-              <SummaryIcon />
-              <IconEdit stroke={1} />
-            </div>
+            <p className='mb-4 text-neutral-400'>{error}</p>
+            <button
+              onClick={handleRetry}
+              className='flex items-center space-x-2 rounded-md bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-700'
+            >
+              <IconRefresh size={16} />
+              <span>Try Again</span>
+            </button>
           </div>
         </div>
       </div>
-      {/* Summary */}
+    );
+  }
+
+  // Show empty state
+  if (!summary && !actionItems) {
+    return (
+      <div className='flex h-full w-full flex-col items-center justify-center gap-3 p-6'>
+        <div className='flex flex-col items-center space-y-4 text-center'>
+          <div className='flex h-16 w-16 items-center justify-center rounded-full bg-neutral-800'>
+            <span className='text-2xl'>📝</span>
+          </div>
+          <div>
+            <h3 className='mb-2 text-lg font-semibold text-white'>
+              No Summary Available
+            </h3>
+            <p className='mb-4 text-neutral-400'>
+              No transcript data found to generate a summary.
+            </p>
+            <button
+              onClick={handleRetry}
+              className='flex items-center space-x-2 rounded-md bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-700'
+            >
+              <IconRefresh size={16} />
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className='flex h-full w-full flex-col gap-3'>
+      {/* Action Buttons */}
+      <SummaryActions
+        summary={summary}
+        actionItems={actionItems}
+        onCopy={handleCopy}
+        onDownload={handleDownload}
+        onEmail={handleEmail}
+        onShare={handleShare}
+      />
+
+      {/* Action Items Section */}
       <div className='h-full w-full rounded-md border border-neutral-600'>
-        <div className='flex flex-col items-center'>
-          <div className='my-2 flex w-full items-center justify-between px-3'>
-            <h3 className='text-lg font-semibold text-neutral-400'>Summary</h3>
-            <div className='flex items-center justify-between gap-3 text-neutral-400'>
-              <SummaryIcon />
-              <IconEdit stroke={1} />
-            </div>
-          </div>
-        </div>
+        <SummaryContent
+          content={actionItems}
+          isEditing={editingSection === 'actionItems'}
+          onEdit={(isEditing) => handleEdit('actionItems', isEditing)}
+          onUpdate={handleUpdateActionItems}
+          onCopy={handleCopy}
+          title='Action Items'
+        />
       </div>
+
+      {/* Summary Section */}
+      <div className='h-full w-full rounded-md border border-neutral-600'>
+        <SummaryContent
+          content={summary}
+          isEditing={editingSection === 'summary'}
+          onEdit={(isEditing) => handleEdit('summary', isEditing)}
+          onUpdate={handleUpdateSummary}
+          onCopy={handleCopy}
+          title='Meeting Summary'
+        />
+      </div>
+
+      {/* Email Modal */}
+      <EmailModal
+        isOpen={emailModalOpen}
+        onClose={() => setEmailModalOpen(false)}
+        summary={summary}
+        actionItems={actionItems}
+        onSend={handleSendEmail}
+      />
     </div>
   );
-};
-
-const SummaryButtons = () => {
-  const buttonOptions = [
-    {
-      title: 'Notes',
-      svg: SummaryIcon,
-    },
-    {
-      title: 'Notes',
-      svg: DownloadIcon,
-    },
-  ];
-  return (
-    <div className='flex w-full items-center justify-between gap-5'>
-      {buttonOptions.map((btn, idx) => (
-        <button className='flex w-full items-center justify-between rounded-md border border-neutral-600 bg-inherit text-neutral-400 hover:cursor-pointer hover:bg-neutral-800 [&>*]:mx-4 [&>*]:my-2'>
-          <div className='flex items-center justify-center'>{btn.svg()}</div>
-          <span className='text-xs'>{btn.title}</span>
-        </button>
-      ))}
-    </div>
-  );
-};
-
-const SummaryIcon = () => {
-  return (
-    <svg
-      width='20'
-      height='20'
-      viewBox='0 0 24 24'
-      fill='none'
-      xmlns='http://www.w3.org/2000/svg'
-    >
-      <path
-        d='M8 4V16C8 17.1046 8.89543 18 10 18H18C19.1046 18 20 17.1046 20 16V7.24853C20 6.77534 19.7893 6.32459 19.4142 6.00001L16.9983 3.75735C16.6232 3.43277 16.1725 3.22205 15.6993 3.22205H10C8.89543 3.22205 8 4.11748 8 5.22205'
-        stroke='currentColor'
-        strokeWidth='1.5'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-      />
-      <path
-        d='M16 4V7H19'
-        stroke='currentColor'
-        strokeWidth='1.5'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-      />
-      <path
-        d='M4 8V20C4 21.1046 4.89543 22 6 22H14C15.1046 22 16 21.1046 16 20'
-        stroke='currentColor'
-        strokeWidth='1.5'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-      />
-    </svg>
-  );
-};
-
-const DownloadIcon = () => {
-  return <IconDownload stroke={1} />;
 };

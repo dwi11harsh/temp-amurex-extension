@@ -192,6 +192,185 @@ class StorageService {
   }
 
   /**
+   * Get transcript data from storage
+   * Maintains backward compatibility with existing transcript structure
+   */
+  async getTranscript() {
+    try {
+      const result = await this.storage.get(['transcript']);
+      return result.transcript || null;
+    } catch (error) {
+      console.error('Error getting transcript:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Store transcript data
+   */
+  async setTranscript(transcript) {
+    try {
+      await this.storage.set({
+        transcript: {
+          data: transcript,
+          timestamp: Date.now(),
+        },
+      });
+    } catch (error) {
+      console.error('Error storing transcript:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get meeting ID from storage
+   */
+  async getMeetingId() {
+    try {
+      const result = await this.storage.get(['mId']);
+      return result.mId || null;
+    } catch (error) {
+      console.error('Error getting meeting ID:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Store meeting ID
+   */
+  async setMeetingId(meetingId) {
+    try {
+      await this.storage.set({ mId: meetingId });
+    } catch (error) {
+      console.error('Error storing meeting ID:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get summary data from storage
+   */
+  async getSummary() {
+    try {
+      const result = await this.storage.get(['summary']);
+      return result.summary || null;
+    } catch (error) {
+      console.error('Error getting summary:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Store summary data
+   */
+  async setSummary(summaryData) {
+    try {
+      await this.storage.set({
+        summary: {
+          ...summaryData,
+          timestamp: Date.now(),
+        },
+      });
+    } catch (error) {
+      console.error('Error storing summary:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Clear summary data
+   */
+  async clearSummary() {
+    try {
+      await this.storage.remove(['summary']);
+    } catch (error) {
+      console.error('Error clearing summary:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get meeting metadata (title, start time, etc.)
+   */
+  async getMeetingMetadata() {
+    try {
+      const result = await this.storage.get([
+        'meetingTitle',
+        'meetingStartTimeStamp',
+      ]);
+      return {
+        title: result.meetingTitle || null,
+        startTime: result.meetingStartTimeStamp || null,
+      };
+    } catch (error) {
+      console.error('Error getting meeting metadata:', error);
+      return { title: null, startTime: null };
+    }
+  }
+
+  /**
+   * Store meeting metadata
+   */
+  async setMeetingMetadata(metadata) {
+    try {
+      const dataToStore = {};
+      if (metadata.title) dataToStore.meetingTitle = metadata.title;
+      if (metadata.startTime)
+        dataToStore.meetingStartTimeStamp = metadata.startTime;
+
+      if (Object.keys(dataToStore).length > 0) {
+        await this.storage.set(dataToStore);
+      }
+    } catch (error) {
+      console.error('Error storing meeting metadata:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Clear meeting data (transcript, summary, metadata)
+   */
+  async clearMeetingData() {
+    try {
+      await this.storage.remove([
+        'transcript',
+        'summary',
+        'mId',
+        'meetingTitle',
+        'meetingStartTimeStamp',
+      ]);
+    } catch (error) {
+      console.error('Error clearing meeting data:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get platform information
+   */
+  async getPlatform() {
+    try {
+      const result = await this.storage.get(['platform']);
+      return result.platform || 'gmeet';
+    } catch (error) {
+      console.error('Error getting platform:', error);
+      return 'gmeet';
+    }
+  }
+
+  /**
+   * Set platform information
+   */
+  async setPlatform(platform) {
+    try {
+      await this.storage.set({ platform });
+    } catch (error) {
+      console.error('Error setting platform:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Clean up old data
    */
   async cleanup() {
@@ -215,6 +394,18 @@ class StorageService {
       const authState = await this.getAuthState();
       if (authState && now - authState.timestamp > maxAge) {
         await this.clearAuthData();
+      }
+
+      // Clean up old summary data
+      const summary = await this.getSummary();
+      if (summary && now - summary.timestamp > maxAge) {
+        await this.clearSummary();
+      }
+
+      // Clean up old transcript data
+      const transcript = await this.getTranscript();
+      if (transcript && now - transcript.timestamp > maxAge) {
+        await this.storage.remove(['transcript']);
       }
     } catch (error) {
       console.error('Error during cleanup:', error);
