@@ -81,7 +81,7 @@ export const useSummaryStore = create((set, get) => ({
   loadMeetingId: async () => {
     try {
       const meetingId = await storageService.getMeetingId();
-      console.log('Loaded meeting ID from storage:', meetingId);
+      // console.log('Loaded meeting ID from storage:', meetingId);
       if (meetingId) {
         set({ meetingId });
         return meetingId;
@@ -168,17 +168,17 @@ export const useSummaryStore = create((set, get) => ({
     set({ isLoading: true, error: null });
 
     try {
-      // Load required data
+      // load required data
       const transcript = state.transcript || (await get().loadTranscript());
       const meetingId = state.meetingId || (await get().loadMeetingId());
       const userId = state.userId || (await get().loadUserId());
 
-      console.log('Summary generation data:', {
-        hasTranscript: !!transcript,
-        transcriptLength: transcript ? transcript.length : 0,
-        meetingId,
-        userId,
-      });
+      // console.log('Summary generation data:', {
+      //   hasTranscript: !!transcript,
+      //   transcriptLength: transcript ? transcript.length : 0,
+      //   meetingId,
+      //   userId,
+      // });
 
       if (!transcript) {
         throw new Error('No transcript available to generate summary');

@@ -27,17 +27,7 @@ class SummaryService {
         user_id: userId,
       };
 
-      console.log('API Request Details:', {
-        url: `${this.baseUrl}${this.endpoint}`,
-        method: 'POST',
-        body: requestBody,
-        transcriptLength: transcript ? transcript.length : 0,
-        transcriptPreview: transcript
-          ? transcript.substring(0, 200) + '...'
-          : 'No transcript',
-        meetingId,
-        userId,
-      });
+      console.log('Generating summary for meeting:', meetingId);
 
       const response = await fetch(`${this.baseUrl}${this.endpoint}`, {
         method: 'POST',
@@ -48,7 +38,7 @@ class SummaryService {
         body: JSON.stringify(requestBody),
       });
 
-      console.log('API Response Status:', response.status, response.statusText);
+      // console.log('API Response Status:', response.status, response.statusText);
 
       if (!response.ok) {
         // Clone the response to read error details
@@ -98,12 +88,12 @@ class SummaryService {
           }
         }
 
-        console.error('API Error Details:', errorDetails);
+        // console.error('API Error Details:', errorDetails);
         throw new Error(userFriendlyMessage);
       }
 
       const data = await response.json();
-      console.log('API Response Data:', data);
+      // console.log('API Response Data:', data);
 
       // Validate response structure
       if (!data || typeof data !== 'object') {
@@ -127,12 +117,12 @@ class SummaryService {
    * @returns {string} - Formatted transcript string
    */
   formatTranscriptForAPI(transcriptEntries) {
-    console.log('Formatting transcript for API:', {
-      isArray: Array.isArray(transcriptEntries),
-      length: transcriptEntries ? transcriptEntries.length : 0,
-      firstEntry:
-        transcriptEntries && transcriptEntries[0] ? transcriptEntries[0] : null,
-    });
+    // console.log('Formatting transcript for API:', {
+    //   isArray: Array.isArray(transcriptEntries),
+    //   length: transcriptEntries ? transcriptEntries.length : 0,
+    //   firstEntry:
+    //     transcriptEntries && transcriptEntries[0] ? transcriptEntries[0] : null,
+    // });
 
     if (!Array.isArray(transcriptEntries) || transcriptEntries.length === 0) {
       throw new Error('No transcript data available');
@@ -142,7 +132,7 @@ class SummaryService {
       // Format transcript entries in the expected format
       const formattedTranscript = transcriptEntries
         .map((entry) => {
-          console.log('Processing transcript entry:', entry);
+          // console.log('Processing transcript entry:', entry);
           // Handle different transcript entry structures
           if (entry.personName && entry.timeStamp && entry.personTranscript) {
             // Google Meet format
@@ -159,10 +149,10 @@ class SummaryService {
         .filter((entry) => entry.trim() !== '')
         .join('');
 
-      console.log(
-        'Formatted transcript:',
-        formattedTranscript.substring(0, 200) + '...'
-      );
+      // console.log(
+      //   'Formatted transcript:',
+      //   formattedTranscript.substring(0, 200) + '...'
+      // );
 
       if (!formattedTranscript.trim()) {
         throw new Error('No valid transcript content found');
