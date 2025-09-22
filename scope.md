@@ -1,4 +1,4 @@
-# Amurex Extension - Project Scope & Development Plan
+# Amurex Extension (new) - Project Scope & Development Plan
 
 ## Project Overview
 

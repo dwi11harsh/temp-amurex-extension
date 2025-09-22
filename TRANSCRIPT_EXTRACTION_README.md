@@ -12,7 +12,7 @@
    - Chrome storage integration
    - Compatible with previous data format
 
-2. **TranscriptView Component (`src/components/TranscriptView.jsx`)**
+2. **TranscriptView Component (`src/components/TranscriptView`)**
    - Real-time transcript display
    - Copy to clipboard functionality
    - Download transcript as text file

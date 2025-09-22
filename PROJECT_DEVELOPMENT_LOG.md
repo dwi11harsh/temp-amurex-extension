@@ -1,6 +1,6 @@
 # Amurex Extension - Project Development Log
 
-**Project**: Amurex Extension - Chrome Browser Extension  
+**Project**: Amurex Extension - Chrome Browser Extension (new)
 **Started**: September 17, 2024  
 **Status**: Phase 4 Complete, Ready for Phase 5
 

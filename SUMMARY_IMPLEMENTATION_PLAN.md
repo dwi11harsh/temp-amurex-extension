@@ -21,7 +21,7 @@ Implement a comprehensive summary section for the Amurex Extension that generate
 - Edit summary and action items inline
 - Individual section copy buttons
 
-### 3. **Data Management**
+### 3. **Data Management System**
 
 - Persistent storage in Chrome storage
 - Integration with existing TranscriptManager
