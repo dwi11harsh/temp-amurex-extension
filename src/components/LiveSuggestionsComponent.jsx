@@ -54,7 +54,7 @@ export const LiveSuggestionsComponent = () => {
       try {
         const connection = new WebSocketConnection();
 
-        connection.onMessage((message) => {
+        connection.on('message', (message) => {
           if (
             message.type === 'suggestion_response' &&
             message.generated_suggestion
@@ -65,21 +65,21 @@ export const LiveSuggestionsComponent = () => {
           }
         });
 
-        connection.onConnect(() => {
+        connection.on('connect', () => {
           setConnectionStatus('connected');
           setIsConnecting(false);
           notificationService.connectionStatus('connected');
           analyticsService.trackWebSocketEvent('connect', 'connected');
         });
 
-        connection.onDisconnect(() => {
+        connection.on('disconnect', () => {
           setConnectionStatus('disconnected');
           setIsConnecting(false);
           notificationService.connectionStatus('disconnected');
           analyticsService.trackWebSocketEvent('disconnect', 'disconnected');
         });
 
-        connection.onError((error) => {
+        connection.on('error', (error) => {
           setConnectionStatus('error');
           setIsConnecting(false);
           errorHandler.handleWebSocketError(error, connection);
