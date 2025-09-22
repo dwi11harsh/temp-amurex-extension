@@ -2,7 +2,6 @@
 // Provides centralized error handling, logging, and user feedback
 
 import { analyticsService } from './analytics.js';
-import { notificationService } from './notifications.js';
 
 class ErrorHandler {
   constructor() {
@@ -44,8 +43,8 @@ class ErrorHandler {
       ...metadata,
     });
 
-    // Show user-friendly notification
-    this.showUserNotification(errorInfo, context);
+    // Log error for debugging (notifications removed)
+    console.log(`[${context}] User message: ${errorInfo.userMessage}`);
 
     return errorInfo;
   }
@@ -55,8 +54,12 @@ class ErrorHandler {
    * @param {Error} error - The error object
    */
   categorizeError(error) {
-    const message = error.message.toLowerCase();
-    const name = error.name.toLowerCase();
+    const message = (
+      error.message ||
+      error.toString() ||
+      'Unknown error'
+    ).toLowerCase();
+    const name = (error.name || 'Error').toLowerCase();
 
     // Network errors
     if (
@@ -184,23 +187,13 @@ class ErrorHandler {
   }
 
   /**
-   * Show user-friendly notification based on error type
+   * Log user-friendly message (notifications removed)
    * @param {Object} errorInfo - Categorized error information
    * @param {string} context - Error context
    */
   showUserNotification(errorInfo, context) {
     const { severity, userMessage } = errorInfo;
-
-    switch (severity) {
-      case 'error':
-        notificationService.error(userMessage);
-        break;
-      case 'warning':
-        notificationService.warning(userMessage);
-        break;
-      default:
-        notificationService.info(userMessage);
-    }
+    console.log(`[${context}] ${severity.toUpperCase()}: ${userMessage}`);
   }
 
   /**

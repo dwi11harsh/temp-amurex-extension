@@ -6,7 +6,7 @@ import { formatFileSize, validateFiles } from './file-validation.js';
 
 export const UPLOAD_CONFIG = {
   // API endpoints
-  UPLOAD_ENDPOINT: '/upload_context_file',
+  UPLOAD_ENDPOINT: '/upload_meeting_file',
 
   // Upload settings
   CHUNK_SIZE: 1024 * 1024, // 1MB chunks
@@ -50,12 +50,15 @@ export class UploadProgress {
    */
   updateProgress(uploadedSize) {
     this.uploadedSize = uploadedSize;
-    this.percentage = Math.round((uploadedSize / this.totalSize) * 100);
+    this.percentage = Math.min(
+      100,
+      Math.round((uploadedSize / this.totalSize) * 100)
+    );
 
     if (this.startTime) {
       const elapsed = (Date.now() - this.startTime) / 1000;
       this.speed = uploadedSize / elapsed;
-      const remaining = this.totalSize - uploadedSize;
+      const remaining = Math.max(0, this.totalSize - uploadedSize);
       this.eta = remaining / this.speed;
     }
   }
@@ -267,7 +270,7 @@ class FileUploadService {
       // Configure request
       xhr.open(
         'POST',
-        `${AMUREX_CONFIG.BASE_URL_BACKEND}${UPLOAD_CONFIG.UPLOAD_ENDPOINT}`
+        `${AMUREX_CONFIG.BASE_URL_BACKEND}${UPLOAD_CONFIG.UPLOAD_ENDPOINT}/${meetingId}/${userId}/`
       );
       xhr.timeout = 300000; // 5 minutes timeout
 
@@ -353,6 +356,20 @@ class FileUploadService {
 
 // Export singleton instance and convenience function
 export const fileUploadService = new FileUploadService();
-export const uploadFile = (file, meetingId, userId) =>
-  fileUploadService.uploadFile(file, meetingId, userId);
+export const uploadFile = (
+  file,
+  meetingId,
+  userId,
+  onProgress,
+  onComplete,
+  onError
+) =>
+  fileUploadService.uploadFile(
+    file,
+    meetingId,
+    userId,
+    onProgress,
+    onComplete,
+    onError
+  );
 export default fileUploadService;

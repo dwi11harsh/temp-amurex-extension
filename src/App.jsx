@@ -1,7 +1,6 @@
 import { Footer, Hero, HeroContainer, Navbar } from '@/components';
 import AuthGuard from '@/components/AuthGuard';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { Toast } from '@/components/Toast';
 
 function App() {
   return (
@@ -15,7 +14,6 @@ function App() {
             </HeroContainer>
           </div>
           <Footer />
-          <Toast />
         </div>
       </AuthGuard>
     </ErrorBoundary>

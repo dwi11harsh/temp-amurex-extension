@@ -151,7 +151,20 @@ class WebSocketConnection {
    */
   _handleMessage(event) {
     try {
-      const message = JSON.parse(event.data);
+      // Check if data is empty or not a string
+      if (!event.data || typeof event.data !== 'string') {
+        // Silently ignore empty messages (common with WebSocket keep-alive)
+        return;
+      }
+
+      // Check if data looks like JSON
+      const trimmedData = event.data.trim();
+      if (!trimmedData.startsWith('{') && !trimmedData.startsWith('[')) {
+        console.warn('Received non-JSON WebSocket message:', trimmedData);
+        return;
+      }
+
+      const message = JSON.parse(trimmedData);
 
       if (!validateMessage(message)) {
         console.warn('Invalid message format received:', message);
@@ -162,9 +175,11 @@ class WebSocketConnection {
       this._emitEvent(WEBSOCKET_CONFIG.EVENTS.MESSAGE, message);
     } catch (error) {
       console.error('Error parsing WebSocket message:', error);
+      console.error('Raw message data:', event.data);
       this._emitEvent(WEBSOCKET_CONFIG.EVENTS.ERROR, {
         error: 'Message parsing error',
         data: event.data,
+        parseError: error.message,
       });
     }
   }

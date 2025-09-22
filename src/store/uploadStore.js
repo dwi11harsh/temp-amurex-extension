@@ -146,7 +146,10 @@ const uploadStore = (set, get) => ({
       error,
       isUploading: false,
     });
-    console.error('Upload store error:', error);
+    // Only log actual errors, not when clearing errors
+    if (error !== null) {
+      console.error('Upload store error:', error);
+    }
   },
 
   clearError: () => {

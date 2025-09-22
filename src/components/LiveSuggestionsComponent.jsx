@@ -4,7 +4,6 @@ import { analyticsService } from '@/lib/analytics';
 import { errorHandler } from '@/lib/error-handler';
 import { uploadFile } from '@/lib/file-upload';
 import { validateFile } from '@/lib/file-validation';
-import { notificationService } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 import { WebSocketConnection } from '@/lib/websocket-connection';
 import { useAuthStore } from '@/store/authStore';
@@ -38,6 +37,7 @@ export const LiveSuggestionsComponent = () => {
     removeFile,
     setUploading,
     setError: setUploadError,
+    clearError,
   } = useUploadStore();
   const { getUserId } = useAuthStore();
 
@@ -60,7 +60,7 @@ export const LiveSuggestionsComponent = () => {
             message.generated_suggestion
           ) {
             addSuggestion(message);
-            notificationService.suggestionReceived();
+            console.log('New suggestion received');
             analyticsService.trackSuggestionInteraction('received', message.id);
           }
         });
@@ -68,14 +68,14 @@ export const LiveSuggestionsComponent = () => {
         connection.on('connect', () => {
           setConnectionStatus('connected');
           setIsConnecting(false);
-          notificationService.connectionStatus('connected');
+          console.log('WebSocket connected');
           analyticsService.trackWebSocketEvent('connect', 'connected');
         });
 
         connection.on('disconnect', () => {
           setConnectionStatus('disconnected');
           setIsConnecting(false);
-          notificationService.connectionStatus('disconnected');
+          console.log('WebSocket disconnected');
           analyticsService.trackWebSocketEvent('disconnect', 'disconnected');
         });
 
@@ -121,12 +121,12 @@ export const LiveSuggestionsComponent = () => {
     // Validate file
     const validation = validateFile(file);
     if (!validation.isValid) {
-      setUploadError(validation.error);
+      setUploadError(validation.getFirstError());
       return;
     }
 
     setUploading(true);
-    setUploadError(null);
+    clearError();
 
     try {
       const userId = getUserId();
@@ -142,7 +142,24 @@ export const LiveSuggestionsComponent = () => {
         throw new Error('No meeting ID found');
       }
 
-      const uploadResult = await uploadFile(file, meetingId, userId);
+      const uploadResult = await uploadFile(
+        file,
+        meetingId,
+        userId,
+        (progress) => {
+          // Progress callback
+          console.log(`Upload progress: ${progress.percentage}%`);
+        },
+        (progress, data) => {
+          // Complete callback
+          console.log('Upload completed:', data);
+        },
+        (progress) => {
+          // Error callback
+          console.error('Upload error:', progress.error);
+          setUploadError(progress.error);
+        }
+      );
 
       if (uploadResult.success) {
         addFile({
@@ -154,7 +171,7 @@ export const LiveSuggestionsComponent = () => {
         });
 
         // Track successful upload
-        notificationService.fileUploadSuccess(file.name);
+        console.log(`File "${file.name}" uploaded successfully`);
         analyticsService.trackFileUpload(file.name, file.size, true);
 
         // Switch to suggestions view after successful upload
@@ -256,7 +273,7 @@ export const LiveSuggestionsComponent = () => {
                 suggestion={suggestion}
                 onCopy={(content) => {
                   navigator.clipboard.writeText(content);
-                  notificationService.copySuccess();
+                  console.log('Copied to clipboard');
                   analyticsService.trackCopyToClipboard('suggestion');
                 }}
                 onShare={(suggestion) => {
