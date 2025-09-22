@@ -46,6 +46,28 @@ global.chrome = {
   },
 };
 
+// Mock window object
+global.window = {
+  ...global.window,
+  confirm: vi.fn(),
+  alert: vi.fn(),
+  prompt: vi.fn(),
+};
+
+// Mock document object
+global.document = {
+  ...global.document,
+  body: {
+    appendChild: vi.fn(),
+    removeChild: vi.fn(),
+  },
+  createElement: vi.fn(() => ({
+    setAttribute: vi.fn(),
+    appendChild: vi.fn(),
+    removeChild: vi.fn(),
+  })),
+};
+
 // Mock console methods to reduce noise in tests
 global.console = {
   ...console,
