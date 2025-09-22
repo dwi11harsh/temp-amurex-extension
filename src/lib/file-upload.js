@@ -351,6 +351,8 @@ class FileUploadService {
   }
 }
 
-// Export singleton instance
+// Export singleton instance and convenience function
 export const fileUploadService = new FileUploadService();
+export const uploadFile = (file, meetingId, userId) =>
+  fileUploadService.uploadFile(file, meetingId, userId);
 export default fileUploadService;

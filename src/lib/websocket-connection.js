@@ -292,6 +292,7 @@ class WebSocketConnection {
   }
 }
 
-// export singleton instance
+// export class and singleton instance
+export { WebSocketConnection };
 export const websocketConnection = new WebSocketConnection();
 export default websocketConnection;

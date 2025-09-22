@@ -11,4 +11,6 @@ export * from './Navbar';
 export * from './SummaryActions';
 export * from './SummaryComponent';
 export * from './SummaryContent';
+export * from './Toast';
+export * from './Tooltip';
 export * from './TranscriptView';
