@@ -6,19 +6,56 @@ export const TranscriptView = () => {
   const [transcript, setTranscript] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [isActiveMeeting, setIsActiveMeeting] = useState(false);
+  const [previousMeetingData, setPreviousMeetingData] = useState(null);
 
   // load transcript from storage
   useEffect(() => {
     const loadTranscript = () => {
       if (typeof chrome !== 'undefined' && chrome.storage) {
-        chrome.storage.local.get(['transcript'], (result) => {
-          if (result.transcript) {
-            setTranscript(result.transcript);
-            setLastUpdated(new Date());
-            console.log('Transcript loaded:', result.transcript);
+        // Load current meeting state and transcripts
+        chrome.storage.local.get(
+          [
+            'transcript',
+            'hasMeetingStarted',
+            'hasMeetingEnded',
+            'previousMeetingTranscript',
+            'meetingTitle',
+            'meetingStartTimeStamp',
+          ],
+          (result) => {
+            const hasActiveMeeting =
+              result.hasMeetingStarted && !result.hasMeetingEnded;
+            setIsActiveMeeting(hasActiveMeeting);
+
+            if (hasActiveMeeting && result.transcript) {
+              // Show current meeting transcript
+              setTranscript(result.transcript);
+              setLastUpdated(new Date());
+              console.log(
+                'Current meeting transcript loaded:',
+                result.transcript
+              );
+            } else if (!hasActiveMeeting && result.previousMeetingTranscript) {
+              // Show previous meeting transcript
+              setTranscript(result.previousMeetingTranscript.data || []);
+              setPreviousMeetingData(result.previousMeetingTranscript);
+              setLastUpdated(
+                new Date(result.previousMeetingTranscript.timestamp)
+              );
+              console.log(
+                'Previous meeting transcript loaded:',
+                result.previousMeetingTranscript
+              );
+            } else if (result.transcript) {
+              // Fallback to current transcript if no previous meeting data
+              setTranscript(result.transcript);
+              setLastUpdated(new Date());
+              console.log('Fallback transcript loaded:', result.transcript);
+            }
+            setIsLoading(false);
           }
-          setIsLoading(false);
-        });
+        );
       } else {
         // fallback for dev
         console.log('Chrome storage not available, using mock data');
@@ -30,6 +67,7 @@ export const TranscriptView = () => {
               'This is a sample transcript entry for testing purposes.',
           },
         ]);
+        setIsActiveMeeting(false);
         setIsLoading(false);
       }
     };
@@ -43,6 +81,17 @@ export const TranscriptView = () => {
           setTranscript(changes.transcript.newValue || []);
           setLastUpdated(new Date());
           console.log('Transcript updated:', changes.transcript.newValue);
+        }
+        if (changes.hasMeetingStarted || changes.hasMeetingEnded) {
+          // Reload when meeting state changes
+          loadTranscript();
+        }
+        if (changes.previousMeetingTranscript) {
+          setPreviousMeetingData(changes.previousMeetingTranscript.newValue);
+          console.log(
+            'Previous meeting transcript updated:',
+            changes.previousMeetingTranscript.newValue
+          );
         }
       };
 
@@ -58,17 +107,48 @@ export const TranscriptView = () => {
     setIsLoading(true);
 
     if (typeof chrome !== 'undefined' && chrome.storage) {
-      chrome.storage.local.get(['transcript'], (result) => {
-        if (result.transcript) {
-          setTranscript(result.transcript);
-          setLastUpdated(new Date());
-          console.log('Transcript refreshed:', result.transcript);
-        } else {
-          console.log('No transcript data found in storage');
-          setTranscript([]);
+      chrome.storage.local.get(
+        [
+          'transcript',
+          'hasMeetingStarted',
+          'hasMeetingEnded',
+          'previousMeetingTranscript',
+          'meetingTitle',
+          'meetingStartTimeStamp',
+        ],
+        (result) => {
+          const hasActiveMeeting =
+            result.hasMeetingStarted && !result.hasMeetingEnded;
+          setIsActiveMeeting(hasActiveMeeting);
+
+          if (hasActiveMeeting && result.transcript) {
+            setTranscript(result.transcript);
+            setLastUpdated(new Date());
+            console.log(
+              'Current meeting transcript refreshed:',
+              result.transcript
+            );
+          } else if (!hasActiveMeeting && result.previousMeetingTranscript) {
+            setTranscript(result.previousMeetingTranscript.data || []);
+            setPreviousMeetingData(result.previousMeetingTranscript);
+            setLastUpdated(
+              new Date(result.previousMeetingTranscript.timestamp)
+            );
+            console.log(
+              'Previous meeting transcript refreshed:',
+              result.previousMeetingTranscript
+            );
+          } else if (result.transcript) {
+            setTranscript(result.transcript);
+            setLastUpdated(new Date());
+            console.log('Fallback transcript refreshed:', result.transcript);
+          } else {
+            console.log('No transcript data found in storage');
+            setTranscript([]);
+          }
+          setIsLoading(false);
         }
-        setIsLoading(false);
-      });
+      );
     } else {
       // fallback for dev environment
       console.log('Chrome storage not available, refreshing mock data');
@@ -80,6 +160,7 @@ export const TranscriptView = () => {
             'This is a sample transcript entry for testing purposes.',
         },
       ]);
+      setIsActiveMeeting(false);
       setLastUpdated(new Date());
       setIsLoading(false);
     }
@@ -190,13 +271,28 @@ export const TranscriptView = () => {
       <div className='flex flex-shrink-0 items-center justify-between border-b border-[var(--color-neutral-600)] p-4'>
         <div>
           <h3 className='text-lg font-semibold text-[var(--color-neutral-300)]'>
-            Live Transcript
+            {isActiveMeeting
+              ? 'Live Transcript'
+              : 'Previous Meeting Transcript'}
           </h3>
-          {lastUpdated && (
-            <p className='text-xs text-[var(--color-neutral-500)]'>
-              Last updated: {lastUpdated.toLocaleTimeString()}
-            </p>
-          )}
+          {isActiveMeeting
+            ? lastUpdated && (
+                <p className='text-xs text-[var(--color-neutral-500)]'>
+                  Last updated: {lastUpdated.toLocaleTimeString()}
+                </p>
+              )
+            : previousMeetingData && (
+                <div className='text-xs text-[var(--color-neutral-500)]'>
+                  <p>
+                    Meeting:{' '}
+                    {previousMeetingData.meetingMetadata?.title || 'Unknown'}
+                  </p>
+                  <p>
+                    Ended:{' '}
+                    {new Date(previousMeetingData.timestamp).toLocaleString()}
+                  </p>
+                </div>
+              )}
         </div>
         <div className='flex gap-2'>
           <Tooltip content='refresh' position='top' trigger='hover'>
@@ -249,10 +345,21 @@ export const TranscriptView = () => {
         {transcript.length === 0 ? (
           <div className='flex h-full items-center justify-center'>
             <div className='text-center text-[var(--color-neutral-400)]'>
-              <p>No transcript available yet.</p>
-              <p className='mt-2 text-sm'>
-                Join a Google Meet to start capturing transcripts.
-              </p>
+              {isActiveMeeting ? (
+                <>
+                  <p>No transcript available yet.</p>
+                  <p className='mt-2 text-sm'>
+                    Transcripts will appear here as the meeting progresses.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>No previous meeting transcript found.</p>
+                  <p className='mt-2 text-sm'>
+                    Join a Google Meet to start capturing transcripts.
+                  </p>
+                </>
+              )}
             </div>
           </div>
         ) : (
@@ -282,7 +389,9 @@ export const TranscriptView = () => {
       {/* footer */}
       <div className='flex-shrink-0 border-t border-[var(--color-neutral-600)] p-4'>
         <div className='text-center text-xs text-[var(--color-neutral-500)]'>
-          {transcript.length} transcript entries captured
+          {isActiveMeeting
+            ? `${transcript.length} transcript entries captured`
+            : `${transcript.length} transcript entries from previous meeting`}
         </div>
       </div>
     </div>

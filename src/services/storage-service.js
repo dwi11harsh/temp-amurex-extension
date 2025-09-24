@@ -223,6 +223,107 @@ class StorageService {
   }
 
   /**
+   * Get previous meeting transcript (the last completed meeting)
+   */
+  async getPreviousMeetingTranscript() {
+    try {
+      const result = await this.storage.get(['previousMeetingTranscript']);
+      return result.previousMeetingTranscript || null;
+    } catch (error) {
+      console.error('Error getting previous meeting transcript:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Store previous meeting transcript
+   */
+  async setPreviousMeetingTranscript(transcript, meetingMetadata = {}) {
+    try {
+      await this.storage.set({
+        previousMeetingTranscript: {
+          data: transcript,
+          meetingMetadata: {
+            id: meetingMetadata.id || null,
+            title: meetingMetadata.title || null,
+            startTime: meetingMetadata.startTime || null,
+            endTime: Date.now(),
+            userName: meetingMetadata.userName || null,
+            platform: meetingMetadata.platform || 'gmeet',
+          },
+          timestamp: Date.now(),
+        },
+      });
+    } catch (error) {
+      console.error('Error storing previous meeting transcript:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get current meeting state
+   */
+  async getCurrentMeetingState() {
+    try {
+      const result = await this.storage.get([
+        'hasMeetingStarted',
+        'hasMeetingEnded',
+        'mId',
+        'meetingTitle',
+        'meetingStartTimeStamp',
+        'userName',
+        'platform',
+      ]);
+      return {
+        hasMeetingStarted: result.hasMeetingStarted || false,
+        hasMeetingEnded: result.hasMeetingEnded || false,
+        meetingId: result.mId || null,
+        meetingTitle: result.meetingTitle || null,
+        meetingStartTime: result.meetingStartTimeStamp || null,
+        userName: result.userName || null,
+        platform: result.platform || 'gmeet',
+      };
+    } catch (error) {
+      console.error('Error getting current meeting state:', error);
+      return {
+        hasMeetingStarted: false,
+        hasMeetingEnded: false,
+        meetingId: null,
+        meetingTitle: null,
+        meetingStartTime: null,
+        userName: null,
+        platform: 'gmeet',
+      };
+    }
+  }
+
+  /**
+   * Set current meeting state
+   */
+  async setCurrentMeetingState(state) {
+    try {
+      const dataToStore = {};
+      if (state.hasMeetingStarted !== undefined)
+        dataToStore.hasMeetingStarted = state.hasMeetingStarted;
+      if (state.hasMeetingEnded !== undefined)
+        dataToStore.hasMeetingEnded = state.hasMeetingEnded;
+      if (state.meetingId) dataToStore.mId = state.meetingId;
+      if (state.meetingTitle) dataToStore.meetingTitle = state.meetingTitle;
+      if (state.meetingStartTime)
+        dataToStore.meetingStartTimeStamp = state.meetingStartTime;
+      if (state.userName) dataToStore.userName = state.userName;
+      if (state.platform) dataToStore.platform = state.platform;
+
+      if (Object.keys(dataToStore).length > 0) {
+        await this.storage.set(dataToStore);
+      }
+    } catch (error) {
+      console.error('Error setting current meeting state:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get meeting ID from storage
    */
   async getMeetingId() {

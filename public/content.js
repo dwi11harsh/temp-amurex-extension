@@ -586,6 +586,15 @@ class MeetingManager {
     console.log('Meeting end button found - meeting has started');
     this.hasMeetingStarted = true;
 
+    // save previous meeting transcript if it exists
+    await this.savePreviousMeetingTranscript();
+
+    // clear current transcript for new meeting
+    this.transcriptManager.transcript = [];
+    chrome.storage.local.set({ transcript: [] }, () => {
+      console.log('Transcript cleared for new meeting');
+    });
+
     // save meeting metadata
     this.saveMeetingMetadata();
 
@@ -618,6 +627,8 @@ class MeetingManager {
       meetingStartTimeStamp: this.meetingStartTimeStamp,
       meetingTitle: this.meetingTitle,
       platform: 'gmeet',
+      hasMeetingStarted: this.hasMeetingStarted,
+      hasMeetingEnded: this.hasMeetingEnded,
     });
     console.log('Meeting metadata saved with ID:', meetingId);
   }
@@ -697,12 +708,52 @@ class MeetingManager {
 
     // save final transcript
     const finalTranscript = this.transcriptManager.getTranscript();
-    chrome.storage.local.set({ transcript: finalTranscript }, () => {
-      console.log('Final transcript saved');
-    });
+    chrome.storage.local.set(
+      {
+        transcript: finalTranscript,
+        hasMeetingEnded: this.hasMeetingEnded,
+      },
+      () => {
+        console.log('Final transcript saved');
+      }
+    );
+
+    // save as previous meeting transcript
+    this.savePreviousMeetingTranscript();
 
     // log final transcript
     console.log('Final transcript:', finalTranscript);
+  }
+
+  // save previous meeting transcript
+  async savePreviousMeetingTranscript() {
+    try {
+      const currentTranscript = this.transcriptManager.getTranscript();
+      if (currentTranscript && currentTranscript.length > 0) {
+        const meetingMetadata = {
+          id: this.generateMeetingId(),
+          title: this.meetingTitle,
+          startTime: this.meetingStartTimeStamp,
+          userName: this.userName,
+          platform: 'gmeet',
+        };
+
+        chrome.storage.local.set(
+          {
+            previousMeetingTranscript: {
+              data: currentTranscript,
+              meetingMetadata: meetingMetadata,
+              timestamp: Date.now(),
+            },
+          },
+          () => {
+            console.log('Previous meeting transcript saved');
+          }
+        );
+      }
+    } catch (error) {
+      console.error('Error saving previous meeting transcript:', error);
+    }
   }
 
   // get meeting state
@@ -730,8 +781,12 @@ class AmurexExtension {
 
     console.log('Initializing Amurex Extension for Google Meet');
 
-    // set platform
-    chrome.storage.local.set({ platform: AMUREX_CONFIG.PLATFORM });
+    // set platform and initialize meeting state
+    chrome.storage.local.set({
+      platform: AMUREX_CONFIG.PLATFORM,
+      hasMeetingStarted: false,
+      hasMeetingEnded: false,
+    });
     console.log('Google Meet platform local variable has been set');
 
     // setup for both ui versions
