@@ -194,11 +194,28 @@ class StorageService {
   /**
    * Get transcript data from storage
    * Maintains backward compatibility with existing transcript structure
+   * Handles both direct array format (from content script) and wrapped object format
    */
   async getTranscript() {
     try {
       const result = await this.storage.get(['transcript']);
-      return result.transcript || null;
+      const transcript = result.transcript;
+
+      if (!transcript) {
+        return null;
+      }
+
+      // Handle wrapped object format (from storage service)
+      if (transcript.data && Array.isArray(transcript.data)) {
+        return transcript.data;
+      }
+
+      // Handle direct array format (from content script)
+      if (Array.isArray(transcript)) {
+        return transcript;
+      }
+
+      return null;
     } catch (error) {
       console.error('Error getting transcript:', error);
       return null;
@@ -534,9 +551,16 @@ class StorageService {
       }
 
       // Clean up old transcript data
-      const transcript = await this.getTranscript();
-      if (transcript && now - transcript.timestamp > maxAge) {
-        await this.storage.remove(['transcript']);
+      const result = await this.storage.get(['transcript']);
+      const transcript = result.transcript;
+
+      if (transcript) {
+        // Check if it's wrapped format with timestamp
+        if (transcript.timestamp && now - transcript.timestamp > maxAge) {
+          await this.storage.remove(['transcript']);
+        }
+        // For direct array format, we don't have timestamp info, so we keep it
+        // The content script will handle clearing it when needed
       }
     } catch (error) {
       console.error('Error during cleanup:', error);
