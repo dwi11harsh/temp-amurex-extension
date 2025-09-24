@@ -29,6 +29,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       // Notify all tabs about auth state change
       notifyAuthStateChange();
       break;
+    case 'generateSummary':
+      generateSummary(request)
+        .then(sendResponse)
+        .catch((error) => {
+          console.error('Summary generation failed:', error);
+          sendResponse({ error: error.message });
+        });
+      return true; // Keep message channel open for async response
     default:
       sendResponse({ error: 'Unknown action' });
   }
@@ -181,3 +189,120 @@ chrome.action.onClicked.addListener((tab) => {
 
 // Variable for cookie change debouncing
 let cookieChangeTimeout;
+
+// Summary generation configuration
+const SUMMARY_CONFIG = {
+  BASE_URL_BACKEND: 'https://api.amurex.ai',
+  ENDPOINT: '/end_meeting',
+};
+
+// Generate summary from transcript
+async function generateSummary(request) {
+  try {
+    const { transcript, meetingId, meetingTitle, meetingStartTime, userName } =
+      request;
+
+    if (!transcript || transcript.length === 0) {
+      throw new Error('No transcript data provided');
+    }
+
+    if (!authState.isAuthenticated || !authState.userId) {
+      throw new Error('User not authenticated');
+    }
+
+    console.log('Generating summary for meeting:', meetingId);
+
+    // Format transcript for API
+    const formattedTranscript = formatTranscriptForAPI(transcript);
+
+    // Prepare request body
+    const requestBody = {
+      transcript: formattedTranscript,
+      meeting_id: meetingId,
+      user_id: authState.userId,
+    };
+
+    // Make API request
+    const response = await fetch(
+      `${SUMMARY_CONFIG.BASE_URL_BACKEND}${SUMMARY_CONFIG.ENDPOINT}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(requestBody),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // Validate response
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid response format from API');
+    }
+
+    const summaryData = {
+      summary: data.notes_content || '',
+      actionItems: data.action_items || '',
+      meetingId: meetingId,
+      meetingTitle: meetingTitle,
+      meetingStartTime: meetingStartTime,
+      userName: userName,
+      timestamp: Date.now(),
+    };
+
+    // Save summary to storage
+    await chrome.storage.local.set({
+      summary: summaryData,
+      previousMeetingSummary: summaryData, // Also save as previous meeting summary
+    });
+
+    console.log('Summary generated and saved successfully');
+
+    return {
+      success: true,
+      summary: summaryData.summary,
+      actionItems: summaryData.actionItems,
+    };
+  } catch (error) {
+    console.error('Summary generation failed:', error);
+    throw error;
+  }
+}
+
+// Format transcript for API consumption
+function formatTranscriptForAPI(transcriptEntries) {
+  if (!Array.isArray(transcriptEntries) || transcriptEntries.length === 0) {
+    throw new Error('No transcript data available');
+  }
+
+  try {
+    const formattedTranscript = transcriptEntries
+      .map((entry) => {
+        if (entry.personName && entry.timeStamp && entry.personTranscript) {
+          return `${entry.personName} (${entry.timeStamp})\n${entry.personTranscript}\n`;
+        } else if (entry.speaker && entry.timestamp && entry.message) {
+          return `${entry.speaker} (${entry.timestamp})\n${entry.message}\n`;
+        } else if (entry.speaker && entry.message) {
+          return `${entry.speaker}: ${entry.message}\n`;
+        }
+        return '';
+      })
+      .filter((entry) => entry.trim() !== '')
+      .join('');
+
+    if (!formattedTranscript.trim()) {
+      throw new Error('No valid transcript content found');
+    }
+
+    return formattedTranscript;
+  } catch (error) {
+    console.error('Transcript formatting failed:', error);
+    throw new Error(`Failed to format transcript: ${error.message}`);
+  }
+}

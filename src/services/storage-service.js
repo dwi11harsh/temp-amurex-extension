@@ -447,6 +447,36 @@ class StorageService {
   }
 
   /**
+   * Get previous meeting summary
+   */
+  async getPreviousMeetingSummary() {
+    try {
+      const result = await this.storage.get(['previousMeetingSummary']);
+      return result.previousMeetingSummary || null;
+    } catch (error) {
+      console.error('Error getting previous meeting summary:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Store previous meeting summary
+   */
+  async setPreviousMeetingSummary(summaryData) {
+    try {
+      await this.storage.set({
+        previousMeetingSummary: {
+          ...summaryData,
+          timestamp: Date.now(),
+        },
+      });
+    } catch (error) {
+      console.error('Error storing previous meeting summary:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get platform information
    */
   async getPlatform() {

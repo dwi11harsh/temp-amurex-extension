@@ -721,8 +721,47 @@ class MeetingManager {
     // save as previous meeting transcript
     this.savePreviousMeetingTranscript();
 
+    // trigger summary generation for the completed meeting
+    this.triggerSummaryGeneration(finalTranscript);
+
     // log final transcript
     console.log('Final transcript:', finalTranscript);
+  }
+
+  // trigger summary generation
+  async triggerSummaryGeneration(transcript) {
+    try {
+      if (!transcript || transcript.length === 0) {
+        console.log('No transcript available for summary generation');
+        return;
+      }
+
+      console.log('Triggering summary generation for completed meeting');
+
+      // Send message to background script to generate summary
+      chrome.runtime.sendMessage(
+        {
+          action: 'generateSummary',
+          transcript: transcript,
+          meetingId: this.generateMeetingId(),
+          meetingTitle: this.meetingTitle,
+          meetingStartTime: this.meetingStartTimeStamp,
+          userName: this.userName,
+        },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            console.error(
+              'Failed to trigger summary generation:',
+              chrome.runtime.lastError
+            );
+          } else {
+            console.log('Summary generation triggered:', response);
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Error triggering summary generation:', error);
+    }
   }
 
   // save previous meeting transcript
