@@ -128,13 +128,15 @@ export const SummaryComponent = () => {
               Error Loading Summary
             </h3>
             <p className='mb-4 text-[var(--color-neutral-400)]'>{error}</p>
-            <button
-              onClick={handleRetry}
-              className='flex items-center space-x-2 rounded-md bg-[var(--color-purple-600)] px-4 py-2 text-white transition-colors hover:bg-[var(--color-purple-700)]'
-            >
-              <IconRefresh size={16} />
-              <span>Try Again</span>
-            </button>
+            <div className='flex w-full items-center justify-center'>
+              <button
+                onClick={handleRetry}
+                className='flex items-center space-x-2 rounded-md bg-[var(--color-purple-600)] px-4 py-2 text-white transition-colors hover:bg-[var(--color-purple-700)]'
+              >
+                <IconRefresh size={16} />
+                <span>Try Again</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
