@@ -185,10 +185,10 @@ export const SummaryComponent = () => {
         />
       </div>
 
-      {/* Scrollable Content Area */}
-      <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'>
-        {/* Action Items Section */}
-        <div className='h-80 w-full flex-shrink-0 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
+      {/* Fixed Height Content Area - Both sections visible */}
+      <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-hidden'>
+        {/* Action Items Section - Fixed height */}
+        <div className='h-64 w-full flex-shrink-0 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
           <SummaryContent
             content={actionItems}
             isEditing={editingSection === 'actionItems'}
@@ -199,8 +199,8 @@ export const SummaryComponent = () => {
           />
         </div>
 
-        {/* Summary Section */}
-        <div className='min-h-80 w-full flex-1 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
+        {/* Summary Section - Takes remaining space */}
+        <div className='min-h-0 w-full flex-1 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
           <SummaryContent
             content={summary}
             isEditing={editingSection === 'summary'}
