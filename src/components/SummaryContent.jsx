@@ -82,41 +82,41 @@ export const SummaryContent = ({
   const displayContent = localContent || 'No summary available.';
 
   return (
-    <div className={`flex h-full flex-col ${className}`}>
+    <div className={`flex h-full flex-col rounded-md bg-black`}>
       {/* Header */}
-      <div className='flex items-center justify-between border-b border-[var(--color-neutral-600)] bg-[var(--color-neutral-800)] p-3'>
-        <h3 className='text-lg font-semibold text-white'>{title}</h3>
+      <div className='flex items-center justify-between border-b border-[var(--color-neutral-600)] p-3'>
+        <h3 className='text-lg font-semibold text-neutral-300'>{title}</h3>
         <div className='flex items-center space-x-2'>
           {/* Copy button */}
           <button
             onClick={handleCopy}
-            className='rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
+            className='rounded-md p-2 text-neutral-300 transition-colors hover:cursor-pointer hover:bg-[#c76dcc]/10 hover:text-[#c76dcc]'
             title='Copy to clipboard'
           >
             {copySuccess ? (
-              <IconCheck size={16} className='text-[var(--color-green-500)]' />
+              <IconCheck size={20} className='text-[var(--color-green-500)]' />
             ) : (
-              <IconCopy size={16} />
+              <IconCopy size={20} />
             )}
           </button>
 
           {/* Edit button */}
           <button
             onClick={handleEditToggle}
-            className={`rounded-md p-2 transition-colors ${
+            className={`rounded-md p-2 transition-colors hover:cursor-pointer ${
               isCurrentlyEditing
-                ? 'bg-[var(--color-purple-500)]/10 text-[var(--color-purple-500)]'
-                : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-700)] hover:text-white'
+                ? 'bg-[var(--color-purple-500)]/10 text-[#c76dcc]'
+                : 'text-neutral-300 hover:bg-[#c76dcc]/10 hover:text-[#c76dcc]'
             }`}
             title={isCurrentlyEditing ? 'Save changes' : 'Edit content'}
           >
-            <IconEdit size={16} />
+            <IconEdit size={20} />
           </button>
         </div>
       </div>
 
       {/* Content */}
-      <div className='flex-1 overflow-y-auto bg-[var(--color-card-dark)] p-3'>
+      <div className='flex-1 overflow-y-auto p-3'>
         <div
           ref={contentRef}
           contentEditable={isCurrentlyEditing}
@@ -124,10 +124,10 @@ export const SummaryContent = ({
           onInput={handleContentChange}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
-          className={`min-h-[200px] w-full text-white ${
+          className={`min-h-[200px] w-full text-neutral-300 ${
             isCurrentlyEditing
-              ? 'rounded-md bg-[var(--color-neutral-800)]/50 p-2 outline-2 outline-[var(--color-purple-500)]/50'
-              : 'prose prose-invert prose-sm max-w-none text-white'
+              ? 'rounded-md bg-black p-2 outline-2 outline-[var(--color-purple-500)]/50'
+              : 'prose prose-invert prose-sm max-w-none p-4 text-neutral-300'
           }`}
           style={{
             wordWrap: 'break-word',
@@ -146,11 +146,11 @@ export const SummaryContent = ({
         {isCurrentlyEditing && (
           <div className='mt-2 text-xs text-[var(--color-neutral-300)]'>
             Press{' '}
-            <kbd className='rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs text-white'>
+            <kbd className='rounded bg-black px-1 py-0.5 text-xs text-neutral-300'>
               Ctrl+Enter
             </kbd>{' '}
             to save,
-            <kbd className='ml-1 rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs text-white'>
+            <kbd className='ml-1 rounded bg-black px-1 py-0.5 text-xs text-neutral-300'>
               Esc
             </kbd>{' '}
             to cancel
