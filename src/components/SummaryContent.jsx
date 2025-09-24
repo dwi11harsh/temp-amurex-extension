@@ -20,11 +20,24 @@ export const SummaryContent = ({
   const [isLocalEditing, setIsLocalEditing] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const contentRef = useRef(null);
+  const editButtonRef = useRef(null);
 
   // Update local content when prop changes
   useEffect(() => {
     setLocalContent(content);
   }, [content]);
+
+  // Handle focus when entering edit mode from external state
+  useEffect(() => {
+    if (isEditing && contentRef.current) {
+      setTimeout(() => {
+        contentRef.current.focus();
+        // Position cursor at the end of the content
+        const length = contentRef.current.value.length;
+        contentRef.current.setSelectionRange(length, length);
+      }, 0);
+    }
+  }, [isEditing]);
 
   // Handle edit mode toggle
   const handleEditToggle = () => {
@@ -32,16 +45,26 @@ export const SummaryContent = ({
       // Save changes
       onUpdate(localContent);
       setIsLocalEditing(false);
+      onEdit(false); // Notify parent that editing has stopped
     } else {
       // Enter edit mode
       setIsLocalEditing(true);
       onEdit(true);
+      // Focus the textarea after state update
+      setTimeout(() => {
+        if (contentRef.current) {
+          contentRef.current.focus();
+          // Position cursor at the end of the content
+          const length = contentRef.current.value.length;
+          contentRef.current.setSelectionRange(length, length);
+        }
+      }, 0);
     }
   };
 
   // Handle content change
   const handleContentChange = (e) => {
-    setLocalContent(e.target.textContent);
+    setLocalContent(e.target.value);
   };
 
   // Handle copy to clipboard
@@ -72,9 +95,16 @@ export const SummaryContent = ({
   };
 
   // Handle blur (save when clicking outside)
-  const handleBlur = () => {
+  const handleBlur = (e) => {
     if (isLocalEditing) {
-      handleEditToggle();
+      // Use setTimeout to check if the edit button was clicked after blur
+      setTimeout(() => {
+        // If the edit button is focused, don't save (user clicked the button)
+        if (document.activeElement === editButtonRef.current) {
+          return;
+        }
+        handleEditToggle();
+      }, 0);
     }
   };
 
@@ -102,10 +132,11 @@ export const SummaryContent = ({
 
           {/* Edit button */}
           <button
+            ref={editButtonRef}
             onClick={handleEditToggle}
             className={`rounded-md p-2 transition-colors hover:cursor-pointer ${
               isCurrentlyEditing
-                ? 'bg-[var(--color-purple-500)]/10 text-[#c76dcc]'
+                ? 'bg-[var(--color-purple-500)]/10 text-purple-500'
                 : 'text-neutral-300 hover:bg-[#c76dcc]/10 hover:text-[#c76dcc]'
             }`}
             title={isCurrentlyEditing ? 'Save changes' : 'Edit content'}
@@ -116,45 +147,38 @@ export const SummaryContent = ({
       </div>
 
       {/* Content */}
-      <div className='flex-1 overflow-y-auto p-3'>
-        <div
-          ref={contentRef}
-          contentEditable={isCurrentlyEditing}
-          suppressContentEditableWarning={true}
-          onInput={handleContentChange}
-          onKeyDown={handleKeyDown}
-          onBlur={handleBlur}
-          className={`min-h-[200px] w-full text-neutral-300 ${
-            isCurrentlyEditing
-              ? 'rounded-md bg-black p-2 outline-2 outline-[var(--color-purple-500)]/50'
-              : 'prose prose-invert prose-sm max-w-none p-4 text-neutral-300'
-          }`}
-          style={{
-            wordWrap: 'break-word',
-            whiteSpace: 'pre-wrap',
-          }}
-          dangerouslySetInnerHTML={
-            !isCurrentlyEditing
-              ? { __html: parseMarkdownToHTML(displayContent) }
-              : undefined
-          }
-        >
-          {isCurrentlyEditing ? displayContent : undefined}
-        </div>
-
-        {/* Edit mode instructions */}
-        {isCurrentlyEditing && (
-          <div className='mt-2 text-xs text-[var(--color-neutral-300)]'>
-            Press{' '}
-            <kbd className='rounded bg-black px-1 py-0.5 text-xs text-neutral-300'>
-              Ctrl+Enter
-            </kbd>{' '}
-            to save,
-            <kbd className='ml-1 rounded bg-black px-1 py-0.5 text-xs text-neutral-300'>
-              Esc
-            </kbd>{' '}
-            to cancel
-          </div>
+      <div className='flex-1 overflow-y-auto p-1'>
+        {isCurrentlyEditing ? (
+          // Edit mode - Use textarea
+          <textarea
+            ref={contentRef}
+            value={localContent}
+            onChange={handleContentChange}
+            onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
+            className='h-full w-full resize-none rounded-md bg-black p-4 text-neutral-300 outline-2 outline-purple-500'
+            style={{
+              wordWrap: 'break-word',
+              whiteSpace: 'pre-wrap',
+              fontFamily: 'inherit',
+              fontSize: 'inherit',
+              lineHeight: 'inherit',
+            }}
+            placeholder='Enter your content here...'
+            autoFocus
+          />
+        ) : (
+          // Display mode - Use HTML rendering
+          <div
+            className='prose prose-invert prose-sm max-w-none p-4 text-neutral-300'
+            style={{
+              wordWrap: 'break-word',
+              whiteSpace: 'pre-wrap',
+            }}
+            dangerouslySetInnerHTML={{
+              __html: parseMarkdownToHTML(displayContent),
+            }}
+          />
         )}
       </div>
     </div>
