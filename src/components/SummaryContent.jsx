@@ -84,10 +84,8 @@ export const SummaryContent = ({
   return (
     <div className={`flex h-full flex-col ${className}`}>
       {/* Header */}
-      <div className='flex items-center justify-between border-b border-[var(--color-neutral-600)] p-3'>
-        <h3 className='text-lg font-semibold text-[var(--color-neutral-400)]'>
-          {title}
-        </h3>
+      <div className='flex items-center justify-between border-b border-[var(--color-neutral-600)] bg-[var(--color-neutral-800)] p-3'>
+        <h3 className='text-lg font-semibold text-white'>{title}</h3>
         <div className='flex items-center space-x-2'>
           {/* Copy button */}
           <button
@@ -118,7 +116,7 @@ export const SummaryContent = ({
       </div>
 
       {/* Content */}
-      <div className='flex-1 overflow-y-auto p-3'>
+      <div className='flex-1 overflow-y-auto bg-[var(--color-card-dark)] p-3'>
         <div
           ref={contentRef}
           contentEditable={isCurrentlyEditing}
@@ -126,10 +124,10 @@ export const SummaryContent = ({
           onInput={handleContentChange}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
-          className={`min-h-[200px] w-full ${
+          className={`min-h-[200px] w-full text-white ${
             isCurrentlyEditing
               ? 'rounded-md bg-[var(--color-neutral-800)]/50 p-2 outline-2 outline-[var(--color-purple-500)]/50'
-              : 'prose prose-invert prose-sm max-w-none'
+              : 'prose prose-invert prose-sm max-w-none text-white'
           }`}
           style={{
             wordWrap: 'break-word',
@@ -146,13 +144,13 @@ export const SummaryContent = ({
 
         {/* Edit mode instructions */}
         {isCurrentlyEditing && (
-          <div className='mt-2 text-xs text-[var(--color-neutral-500)]'>
+          <div className='mt-2 text-xs text-[var(--color-neutral-300)]'>
             Press{' '}
-            <kbd className='rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs'>
+            <kbd className='rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs text-white'>
               Ctrl+Enter
             </kbd>{' '}
             to save,
-            <kbd className='ml-1 rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs'>
+            <kbd className='ml-1 rounded bg-[var(--color-neutral-700)] px-1 py-0.5 text-xs text-white'>
               Esc
             </kbd>{' '}
             to cancel

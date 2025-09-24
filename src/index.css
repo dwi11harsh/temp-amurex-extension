@@ -250,3 +250,23 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom prose styling for summary content */
+.prose-invert {
+  --tw-prose-body: white;
+  --tw-prose-headings: white;
+  --tw-prose-lead: #d1d5db;
+  --tw-prose-links: #a78bfa;
+  --tw-prose-bold: white;
+  --tw-prose-counters: #9ca3af;
+  --tw-prose-bullets: #6b7280;
+  --tw-prose-hr: #374151;
+  --tw-prose-quotes: #f3f4f6;
+  --tw-prose-quote-borders: #374151;
+  --tw-prose-captions: #9ca3af;
+  --tw-prose-code: #f3f4f6;
+  --tw-prose-pre-code: #e5e7eb;
+  --tw-prose-pre-bg: #1f2937;
+  --tw-prose-th-borders: #374151;
+  --tw-prose-td-borders: #374151;
+}

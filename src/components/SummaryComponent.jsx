@@ -172,39 +172,44 @@ export const SummaryComponent = () => {
   }
 
   return (
-    <div className='flex h-full w-full flex-col gap-3'>
-      {/* Action Buttons */}
-      <SummaryActions
-        summary={summary}
-        actionItems={actionItems}
-        onCopy={handleCopy}
-        onDownload={handleDownload}
-        onEmail={handleEmail}
-        onShare={handleShare}
-      />
-
-      {/* Action Items Section */}
-      <div className='h-full w-full rounded-md border border-[var(--color-neutral-600)]'>
-        <SummaryContent
-          content={actionItems}
-          isEditing={editingSection === 'actionItems'}
-          onEdit={(isEditing) => handleEdit('actionItems', isEditing)}
-          onUpdate={handleUpdateActionItems}
+    <div className='flex h-full w-full flex-col gap-3 overflow-hidden'>
+      {/* Action Buttons - Fixed at top */}
+      <div className='flex-shrink-0'>
+        <SummaryActions
+          summary={summary}
+          actionItems={actionItems}
           onCopy={handleCopy}
-          title='Action Items'
+          onDownload={handleDownload}
+          onEmail={handleEmail}
+          onShare={handleShare}
         />
       </div>
 
-      {/* Summary Section */}
-      <div className='h-full w-full rounded-md border border-[var(--color-neutral-600)]'>
-        <SummaryContent
-          content={summary}
-          isEditing={editingSection === 'summary'}
-          onEdit={(isEditing) => handleEdit('summary', isEditing)}
-          onUpdate={handleUpdateSummary}
-          onCopy={handleCopy}
-          title='Meeting Summary'
-        />
+      {/* Scrollable Content Area */}
+      <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'>
+        {/* Action Items Section */}
+        <div className='h-80 w-full flex-shrink-0 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
+          <SummaryContent
+            content={actionItems}
+            isEditing={editingSection === 'actionItems'}
+            onEdit={(isEditing) => handleEdit('actionItems', isEditing)}
+            onUpdate={handleUpdateActionItems}
+            onCopy={handleCopy}
+            title='Action Items'
+          />
+        </div>
+
+        {/* Summary Section */}
+        <div className='min-h-80 w-full flex-1 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
+          <SummaryContent
+            content={summary}
+            isEditing={editingSection === 'summary'}
+            onEdit={(isEditing) => handleEdit('summary', isEditing)}
+            onUpdate={handleUpdateSummary}
+            onCopy={handleCopy}
+            title='Meeting Summary'
+          />
+        </div>
       </div>
 
       {/* Email Modal */}

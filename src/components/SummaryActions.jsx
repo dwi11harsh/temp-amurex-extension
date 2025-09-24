@@ -105,7 +105,7 @@ export const SummaryActions = ({
       onClick: handleCopy,
       success: copySuccess,
       className:
-        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
+        'text-white hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
     {
       id: 'download',
@@ -114,7 +114,7 @@ export const SummaryActions = ({
       onClick: handleDownload,
       success: downloadSuccess,
       className:
-        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
+        'text-white hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
     {
       id: 'email',
@@ -123,7 +123,7 @@ export const SummaryActions = ({
       onClick: handleEmail,
       success: false,
       className:
-        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
+        'text-white hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
     {
       id: 'share',
@@ -132,7 +132,7 @@ export const SummaryActions = ({
       onClick: handleShare,
       success: false,
       className:
-        'text-[var(--color-neutral-400)] hover:text-white hover:bg-[var(--color-neutral-800)]',
+        'text-white hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
   ];
 
@@ -162,7 +162,7 @@ export const SummaryActions = ({
                 }
               />
             </div>
-            <span className='text-xs'>
+            <span className='text-xs text-white'>
               {button.success ? 'Done!' : button.label}
             </span>
           </button>
@@ -207,7 +207,7 @@ export const SummaryActionsCompact = ({
         className={`rounded-md p-2 transition-colors ${
           copySuccess
             ? 'bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
-            : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-700)] hover:text-white'
+            : 'text-white hover:bg-[var(--color-neutral-700)] hover:text-white'
         }`}
         title='Copy to clipboard'
       >
@@ -220,7 +220,7 @@ export const SummaryActionsCompact = ({
 
       <button
         onClick={() => onDownload({ summary, actionItems })}
-        className='rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
+        className='rounded-md p-2 text-white transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
         title='Download'
       >
         <IconDownload size={16} />
@@ -228,7 +228,7 @@ export const SummaryActionsCompact = ({
 
       <button
         onClick={() => onEmail({ summary, actionItems })}
-        className='rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
+        className='rounded-md p-2 text-white transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
         title='Email'
       >
         <IconMail size={16} />
