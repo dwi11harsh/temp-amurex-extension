@@ -26,8 +26,8 @@ export class TranscriptManager {
   startTranscriptObserver(transcriptElement) {
     console.log('Transcript container found, setting up monitoring');
 
-    // dim transcript
-    DOMUtils.dimTranscriptElement(transcriptElement);
+    // style transcript with small font and gray color
+    DOMUtils.styleTranscriptElement(transcriptElement);
 
     // create observer
     this.transcriptObserver = new MutationObserver((mutationsList) => {
@@ -62,6 +62,9 @@ export class TranscriptManager {
   processAddedNodes(addedNodes) {
     addedNodes.forEach((node) => {
       if (node.nodeType === Node.ELEMENT_NODE) {
+        // Style new elements as they're added
+        DOMUtils.styleAllTextElements(node);
+
         const speakerContainer = this.findSpeakerContainer(node);
         if (speakerContainer) {
           this.handleNewSpeaker(node);

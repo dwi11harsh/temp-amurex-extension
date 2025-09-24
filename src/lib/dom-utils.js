@@ -82,4 +82,52 @@ export class DOMUtils {
       }
     }
   }
+
+  // style transcript element with small font and gray color
+  static styleTranscriptElement(element) {
+    if (element) {
+      // Style main container
+      element.style.position = 'absolute';
+      element.style.fontSize = '10px';
+      element.style.color = '#666';
+      element.style.opacity = '0.6';
+
+      // Style all text elements in the container
+      this.styleAllTextElements(element);
+
+      console.log('Transcript element styled with small font and gray color');
+    }
+  }
+
+  // style all text elements in the transcript container
+  static styleAllTextElements(container) {
+    try {
+      // Style all text nodes and elements recursively
+      const walker = document.createTreeWalker(
+        container,
+        NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+        null,
+        false
+      );
+
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          // Style parent element of text nodes
+          if (node.parentElement) {
+            node.parentElement.style.fontSize = '10px';
+            node.parentElement.style.color = '#666';
+            node.parentElement.style.opacity = '0.6';
+          }
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          // Style element nodes
+          node.style.fontSize = '10px';
+          node.style.color = '#666';
+          node.style.opacity = '0.6';
+        }
+      }
+    } catch (error) {
+      console.error('Error styling transcript text elements:', error);
+    }
+  }
 }
