@@ -137,32 +137,26 @@ export const SummaryActions = ({
   ];
 
   return (
-    <div
-      className={`flex w-full items-center justify-between gap-5 ${className}`}
-    >
+    <div className={`grid w-full grid-cols-2 gap-3 ${className}`}>
       {actionButtons.map((button) => {
         const IconComponent = button.icon;
         return (
           <button
             key={button.id}
             onClick={button.onClick}
-            className={`flex w-full items-center justify-between rounded-md border border-[var(--color-neutral-600)] bg-inherit transition-colors ${
+            className={`flex w-full items-center justify-center gap-2 rounded-md border border-[var(--color-neutral-600)] bg-inherit px-4 py-3 transition-colors hover:cursor-pointer ${
               button.success
                 ? 'border-[var(--color-green-500)]/50 bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
                 : button.className
-            } hover:bg-[var(--color-neutral-800)] [&>*]:mx-4 [&>*]:my-2`}
+            } hover:bg-[var(--color-neutral-800)]`}
             title={button.label}
           >
-            <div className='flex items-center justify-center'>
-              <IconComponent
-                size={20}
-                stroke={1}
-                className={
-                  button.success ? 'text-[var(--color-green-500)]' : ''
-                }
-              />
-            </div>
-            <span className='text-xs text-white'>
+            <IconComponent
+              size={18}
+              stroke={1}
+              className={button.success ? 'text-[var(--color-green-500)]' : ''}
+            />
+            <span className='text-sm text-neutral-300'>
               {button.success ? 'Done!' : button.label}
             </span>
           </button>
