@@ -75,6 +75,21 @@ export class MeetingManager {
     console.log('Meeting end button found - meeting has started');
     this.hasMeetingStarted = true;
 
+    // Generate new meeting ID and check if it's a new meeting
+    const newMeetingId = this.generateMeetingId();
+    const isNewMeeting = await this.isNewMeeting(newMeetingId);
+
+    // Clear previous meeting data only if it's a new meeting
+    try {
+      if (isNewMeeting) {
+        await this.clearPreviousMeetingData();
+        console.log('New meeting detected, cleared previous data');
+      }
+      await this.saveMeetingStatus('ongoing');
+    } catch (error) {
+      console.error('Failed to clear previous meeting data:', error);
+    }
+
     // save meeting metadata
     this.saveMeetingMetadata();
 
@@ -177,21 +192,28 @@ export class MeetingManager {
   }
 
   // handle meeting end
-  handleMeetingEnd() {
+  async handleMeetingEnd() {
     console.log('Meeting end button clicked');
     this.hasMeetingEnded = true;
 
-    // process remaining transcripts
-    this.transcriptManager.cleanup();
+    try {
+      // process remaining transcripts
+      this.transcriptManager.cleanup();
 
-    // save final transcript
-    const finalTranscript = this.transcriptManager.getTranscript();
-    chrome.storage.local.set({ transcript: finalTranscript }, () => {
-      console.log('Final transcript saved');
-    });
+      // save final transcript
+      const finalTranscript = this.transcriptManager.getTranscript();
+      chrome.storage.local.set({ transcript: finalTranscript }, () => {
+        console.log('Final transcript saved');
+      });
 
-    // log final transcript
-    console.log('Final transcript:', finalTranscript);
+      // Set meeting status to ended
+      await this.saveMeetingStatus('ended');
+
+      // log final transcript
+      console.log('Final transcript:', finalTranscript);
+    } catch (error) {
+      console.error('Failed to handle meeting end:', error);
+    }
   }
 
   // check if meeting end button is present
@@ -205,6 +227,47 @@ export class MeetingManager {
       return false;
     }
   }
+
+  // save meeting status to storage
+  async saveMeetingStatus(status) {
+    try {
+      chrome.storage.local.set({ meetingStatus: status }, () => {
+        console.log('Meeting status saved:', status);
+      });
+    } catch (error) {
+      console.error('Failed to save meeting status:', error);
+    }
+  },
+
+  // check if this is a new meeting
+  async isNewMeeting(newMeetingId) {
+    try {
+      const result = await chrome.storage.local.get(['mId']);
+      const currentMeetingId = result.mId;
+      return !currentMeetingId || currentMeetingId !== newMeetingId;
+    } catch (error) {
+      console.error('Failed to check if new meeting:', error);
+      return true; // Assume new meeting if check fails
+    }
+  },
+
+  // clear previous meeting data (including transcript for new meetings)
+  async clearPreviousMeetingData() {
+    try {
+      chrome.storage.local.remove([
+        'transcript',
+        'summary',
+        'mId',
+        'meetingTitle',
+        'meetingStartTimeStamp',
+        'meetingStatus',
+      ], () => {
+        console.log('Previous meeting data cleared (including transcript)');
+      });
+    } catch (error) {
+      console.error('Failed to clear previous meeting data:', error);
+    }
+  },
 
   // get meeting state
   getMeetingState() {

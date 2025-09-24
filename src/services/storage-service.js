@@ -328,6 +328,30 @@ class StorageService {
   }
 
   /**
+   * Get meeting status from storage
+   */
+  async getMeetingStatus() {
+    try {
+      const result = await this.storage.get(['meetingStatus']);
+      return result.meetingStatus || 'unknown';
+    } catch (error) {
+      console.error('Error getting meeting status:', error);
+      return 'unknown';
+    }
+  }
+
+  /**
+   * Store meeting status
+   */
+  async setMeetingStatus(status) {
+    try {
+      await this.storage.set({ meetingStatus: status });
+    } catch (error) {
+      console.error('Error storing meeting status:', error);
+    }
+  }
+
+  /**
    * Clear meeting data (transcript, summary, metadata)
    */
   async clearMeetingData() {
@@ -338,10 +362,10 @@ class StorageService {
         'mId',
         'meetingTitle',
         'meetingStartTimeStamp',
+        'meetingStatus',
       ]);
     } catch (error) {
       console.error('Error clearing meeting data:', error);
-      throw error;
     }
   }
 

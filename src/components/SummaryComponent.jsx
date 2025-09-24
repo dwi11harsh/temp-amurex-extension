@@ -1,4 +1,9 @@
-import { EmailModal, LoadingState, SummaryContent } from '@/components';
+import {
+  EmailModal,
+  LoadingState,
+  MeetingOngoingComponent,
+  SummaryContent,
+} from '@/components';
 import { useSummaryStore } from '@/store';
 import { IconAlertCircle, IconRefresh } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
@@ -16,6 +21,7 @@ export const SummaryComponent = () => {
     actionItems,
     error,
     isEditing,
+    meetingStatus,
 
     // Actions
     initializeSummary,
@@ -24,6 +30,7 @@ export const SummaryComponent = () => {
     setEditMode,
     updateSummary,
     updateActionItems,
+    loadMeetingStatus,
   } = useSummaryStore();
 
   const [emailModalOpen, setEmailModalOpen] = useState(false);
@@ -33,6 +40,10 @@ export const SummaryComponent = () => {
   useEffect(() => {
     const loadSummary = async () => {
       try {
+        // Load meeting status first
+        await loadMeetingStatus();
+
+        // Initialize summary based on meeting status
         await initializeSummary();
       } catch (error) {
         console.error('Failed to initialize summary:', error);
@@ -40,7 +51,25 @@ export const SummaryComponent = () => {
     };
 
     loadSummary();
-  }, [initializeSummary]);
+
+    // Set up storage listener for meeting status changes
+    const handleStorageChange = (changes) => {
+      if (changes.meetingStatus) {
+        const newStatus = changes.meetingStatus.newValue;
+        if (newStatus === 'ended') {
+          // Auto-refresh when meeting ends
+          initializeSummary();
+        }
+      }
+    };
+
+    if (typeof chrome !== 'undefined' && chrome.storage) {
+      chrome.storage.onChanged.addListener(handleStorageChange);
+      return () => {
+        chrome.storage.onChanged.removeListener(handleStorageChange);
+      };
+    }
+  }, [initializeSummary, loadMeetingStatus]);
 
   // Handle copy action
   const handleCopy = (data) => {
@@ -102,6 +131,11 @@ export const SummaryComponent = () => {
       console.error('Retry failed:', error);
     }
   };
+
+  // Show meeting ongoing state
+  if (meetingStatus === 'ongoing') {
+    return <MeetingOngoingComponent />;
+  }
 
   // Show loading state
   if (isLoading) {

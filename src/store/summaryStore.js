@@ -18,6 +18,7 @@ export const useSummaryStore = create((set, get) => ({
   transcript: null,
   meetingId: null,
   userId: null,
+  meetingStatus: 'unknown', // 'ongoing', 'ended', 'unknown'
 
   // Actions
   /**
@@ -54,6 +55,11 @@ export const useSummaryStore = create((set, get) => ({
    * Set edit mode
    */
   setEditMode: (isEditing) => set({ isEditing }),
+
+  /**
+   * Set meeting status
+   */
+  setMeetingStatus: (status) => set({ meetingStatus: status }),
 
   /**
    * Load transcript data from storage
@@ -212,11 +218,16 @@ export const useSummaryStore = create((set, get) => ({
         error: null,
       });
 
-      // Save to storage
-      await get().saveSummary({
-        summary: result.notes_content || '',
-        actionItems: result.action_items || '',
-      });
+      // Save to storage - ensure summary is saved when API returns data
+      try {
+        await get().saveSummary({
+          summary: result.notes_content || '',
+          actionItems: result.action_items || '',
+        });
+        console.log('Summary saved to storage successfully');
+      } catch (error) {
+        console.error('Failed to save summary to storage:', error);
+      }
 
       return result;
     } catch (error) {
@@ -230,10 +241,49 @@ export const useSummaryStore = create((set, get) => ({
   },
 
   /**
+   * Load meeting status from storage
+   */
+  loadMeetingStatus: async () => {
+    try {
+      const result = await storageService.getMeetingStatus();
+      if (result) {
+        set({ meetingStatus: result });
+        return result;
+      }
+      return 'unknown';
+    } catch (error) {
+      console.error('Failed to load meeting status:', error);
+      set({ meetingStatus: 'unknown' });
+      return 'unknown';
+    }
+  },
+
+  /**
+   * Save meeting status to storage
+   */
+  saveMeetingStatus: async (status) => {
+    try {
+      await storageService.setMeetingStatus(status);
+      set({ meetingStatus: status });
+    } catch (error) {
+      console.error('Failed to save meeting status:', error);
+    }
+  },
+
+  /**
    * Initialize summary data (load existing or generate new)
    */
   initializeSummary: async () => {
     try {
+      // Load meeting status first
+      const meetingStatus = await get().loadMeetingStatus();
+
+      // If meeting is ongoing, don't generate summary
+      if (meetingStatus === 'ongoing') {
+        console.log('Meeting is ongoing, skipping summary generation');
+        return null;
+      }
+
       // Try to load existing summary first
       const existingSummary = await get().loadExistingSummary();
 
@@ -247,12 +297,16 @@ export const useSummaryStore = create((set, get) => ({
         }
       }
 
-      // If no recent summary, generate new one
-      return await get().generateSummary();
+      // If no recent summary and meeting has ended, generate new one
+      if (meetingStatus === 'ended') {
+        return await get().generateSummary();
+      }
+
+      return null;
     } catch (error) {
       console.error('Failed to initialize summary:', error);
       set({ error: error.message || 'Failed to initialize summary' });
-      throw error;
+      return null;
     }
   },
 
@@ -320,5 +374,6 @@ export const useSummaryStore = create((set, get) => ({
       transcript: null,
       meetingId: null,
       userId: null,
+      meetingStatus: 'unknown',
     }),
 }));

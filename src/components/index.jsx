@@ -7,6 +7,7 @@ export * from './Hero';
 export * from './HeroContainer';
 export * from './LiveSuggestionsComponent';
 export * from './LoadingState';
+export * from './MeetingOngoingComponent';
 export * from './Navbar';
 export * from './SummaryActions';
 export * from './SummaryComponent';
