@@ -60,7 +60,6 @@ export const LiveSuggestionsComponent = () => {
             message.generated_suggestion
           ) {
             addSuggestion(message);
-            console.log('New suggestion received');
             analyticsService.trackSuggestionInteraction('received', message.id);
           }
         });

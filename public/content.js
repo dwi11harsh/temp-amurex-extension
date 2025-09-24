@@ -88,7 +88,6 @@ class DOMUtils {
     for (const selector of selectors) {
       const element = document.querySelector(selector);
       if (element) {
-        console.log(`Found element with selector: ${selector}`);
         return element;
       }
     }
@@ -247,7 +246,6 @@ class SpeakerManager {
     const newContent = this.extractNewContent(lastSaved, buffer.text);
 
     if (!newContent) {
-      console.log('No new content to save for speaker:', buffer.name);
       return null; // No new content to save
     }
 
@@ -355,8 +353,6 @@ class TranscriptManager {
       childList: true,
       subtree: true,
     });
-
-    console.log('Transcript monitoring started');
   }
 
   // handle transcript mutations
@@ -416,8 +412,6 @@ class TranscriptManager {
 
   // handle new speaker
   handleNewSpeaker(node) {
-    console.log('New speaker container detected');
-
     const { speakerName, captionsDiv } = this.extractSpeakerData(node);
 
     if (!speakerName || !captionsDiv) {
@@ -426,7 +420,6 @@ class TranscriptManager {
     }
 
     const captionsText = captionsDiv.textContent.trim();
-    console.log(`Speaker: ${speakerName}, Text: ${captionsText}`);
 
     // create speaker buffer
     const speakerId = this.speakerManager.createSpeakerBuffer(
@@ -490,7 +483,6 @@ class TranscriptManager {
   addTranscriptEntry(entry) {
     this.transcript.push(entry);
     this.saveTranscript();
-    console.log('New transcript entry:', entry);
   }
 
   // save transcript to storage
@@ -583,7 +575,6 @@ class MeetingManager {
 
   // handle meeting start
   async handleMeetingStart(meetingEndIconData, captionsIconData) {
-    console.log('Meeting end button found - meeting has started');
     this.hasMeetingStarted = true;
 
     // save meeting metadata
@@ -728,11 +719,8 @@ class AmurexExtension {
   async initialize() {
     if (this.isInitialized) return;
 
-    console.log('Initializing Amurex Extension for Google Meet');
-
     // set platform
     chrome.storage.local.set({ platform: AMUREX_CONFIG.PLATFORM });
-    console.log('Google Meet platform local variable has been set');
 
     // setup for both ui versions
     await Promise.all([

@@ -42,9 +42,7 @@ const FooterButtons = () => {
   ];
 
   const handleTabChange = (tabId) => {
-    console.log('changing tab to: ', tabId);
     setCurrentTab(tabId);
-    console.log('tab changed');
   };
 
   return (

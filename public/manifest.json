@@ -1,7 +1,8 @@
 {
+  "name": "Amurex (Early Preview)",
+  "version": "1.0.27",
+  "description": "Your AI meeting Copilot",
   "manifest_version": 3,
-  "version": "1.0.0",
-  "name": "Amurex Extension",
   "side_panel": {
     "default_path": "index.html"
   },
