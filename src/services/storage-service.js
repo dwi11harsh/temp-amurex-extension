@@ -194,28 +194,11 @@ class StorageService {
   /**
    * Get transcript data from storage
    * Maintains backward compatibility with existing transcript structure
-   * Handles both direct array format (from content script) and wrapped object format
    */
   async getTranscript() {
     try {
       const result = await this.storage.get(['transcript']);
-      const transcript = result.transcript;
-
-      if (!transcript) {
-        return null;
-      }
-
-      // Handle wrapped object format (from storage service)
-      if (transcript.data && Array.isArray(transcript.data)) {
-        return transcript.data;
-      }
-
-      // Handle direct array format (from content script)
-      if (Array.isArray(transcript)) {
-        return transcript;
-      }
-
-      return null;
+      return result.transcript || null;
     } catch (error) {
       console.error('Error getting transcript:', error);
       return null;
@@ -235,107 +218,6 @@ class StorageService {
       });
     } catch (error) {
       console.error('Error storing transcript:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get previous meeting transcript (the last completed meeting)
-   */
-  async getPreviousMeetingTranscript() {
-    try {
-      const result = await this.storage.get(['previousMeetingTranscript']);
-      return result.previousMeetingTranscript || null;
-    } catch (error) {
-      console.error('Error getting previous meeting transcript:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Store previous meeting transcript
-   */
-  async setPreviousMeetingTranscript(transcript, meetingMetadata = {}) {
-    try {
-      await this.storage.set({
-        previousMeetingTranscript: {
-          data: transcript,
-          meetingMetadata: {
-            id: meetingMetadata.id || null,
-            title: meetingMetadata.title || null,
-            startTime: meetingMetadata.startTime || null,
-            endTime: Date.now(),
-            userName: meetingMetadata.userName || null,
-            platform: meetingMetadata.platform || 'gmeet',
-          },
-          timestamp: Date.now(),
-        },
-      });
-    } catch (error) {
-      console.error('Error storing previous meeting transcript:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get current meeting state
-   */
-  async getCurrentMeetingState() {
-    try {
-      const result = await this.storage.get([
-        'hasMeetingStarted',
-        'hasMeetingEnded',
-        'mId',
-        'meetingTitle',
-        'meetingStartTimeStamp',
-        'userName',
-        'platform',
-      ]);
-      return {
-        hasMeetingStarted: result.hasMeetingStarted || false,
-        hasMeetingEnded: result.hasMeetingEnded || false,
-        meetingId: result.mId || null,
-        meetingTitle: result.meetingTitle || null,
-        meetingStartTime: result.meetingStartTimeStamp || null,
-        userName: result.userName || null,
-        platform: result.platform || 'gmeet',
-      };
-    } catch (error) {
-      console.error('Error getting current meeting state:', error);
-      return {
-        hasMeetingStarted: false,
-        hasMeetingEnded: false,
-        meetingId: null,
-        meetingTitle: null,
-        meetingStartTime: null,
-        userName: null,
-        platform: 'gmeet',
-      };
-    }
-  }
-
-  /**
-   * Set current meeting state
-   */
-  async setCurrentMeetingState(state) {
-    try {
-      const dataToStore = {};
-      if (state.hasMeetingStarted !== undefined)
-        dataToStore.hasMeetingStarted = state.hasMeetingStarted;
-      if (state.hasMeetingEnded !== undefined)
-        dataToStore.hasMeetingEnded = state.hasMeetingEnded;
-      if (state.meetingId) dataToStore.mId = state.meetingId;
-      if (state.meetingTitle) dataToStore.meetingTitle = state.meetingTitle;
-      if (state.meetingStartTime)
-        dataToStore.meetingStartTimeStamp = state.meetingStartTime;
-      if (state.userName) dataToStore.userName = state.userName;
-      if (state.platform) dataToStore.platform = state.platform;
-
-      if (Object.keys(dataToStore).length > 0) {
-        await this.storage.set(dataToStore);
-      }
-    } catch (error) {
-      console.error('Error setting current meeting state:', error);
       throw error;
     }
   }
@@ -464,36 +346,6 @@ class StorageService {
   }
 
   /**
-   * Get previous meeting summary
-   */
-  async getPreviousMeetingSummary() {
-    try {
-      const result = await this.storage.get(['previousMeetingSummary']);
-      return result.previousMeetingSummary || null;
-    } catch (error) {
-      console.error('Error getting previous meeting summary:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Store previous meeting summary
-   */
-  async setPreviousMeetingSummary(summaryData) {
-    try {
-      await this.storage.set({
-        previousMeetingSummary: {
-          ...summaryData,
-          timestamp: Date.now(),
-        },
-      });
-    } catch (error) {
-      console.error('Error storing previous meeting summary:', error);
-      throw error;
-    }
-  }
-
-  /**
    * Get platform information
    */
   async getPlatform() {
@@ -551,16 +403,9 @@ class StorageService {
       }
 
       // Clean up old transcript data
-      const result = await this.storage.get(['transcript']);
-      const transcript = result.transcript;
-
-      if (transcript) {
-        // Check if it's wrapped format with timestamp
-        if (transcript.timestamp && now - transcript.timestamp > maxAge) {
-          await this.storage.remove(['transcript']);
-        }
-        // For direct array format, we don't have timestamp info, so we keep it
-        // The content script will handle clearing it when needed
+      const transcript = await this.getTranscript();
+      if (transcript && now - transcript.timestamp > maxAge) {
+        await this.storage.remove(['transcript']);
       }
     } catch (error) {
       console.error('Error during cleanup:', error);

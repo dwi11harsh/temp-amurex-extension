@@ -7,11 +7,9 @@ import {
   IconCopy,
   IconDownload,
   IconMail,
-  IconRefresh,
   IconShare,
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import { Tooltip } from './Tooltip';
 
 /**
  * SummaryActions Component - Provides action buttons for summary operations
@@ -25,12 +23,10 @@ export const SummaryActions = ({
   onDownload = () => {},
   onEmail = () => {},
   onShare = () => {},
-  onRefresh = () => {},
   className = '',
 }) => {
   const [copySuccess, setCopySuccess] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
-  const [refreshSuccess, setRefreshSuccess] = useState(false);
 
   // Handle copy to clipboard
   const handleCopy = async () => {
@@ -101,20 +97,6 @@ export const SummaryActions = ({
     }
   };
 
-  // Handle refresh
-  const handleRefresh = async () => {
-    try {
-      setRefreshSuccess(true);
-      onRefresh({ summary, actionItems });
-
-      // Reset success state after 2 seconds
-      setTimeout(() => setRefreshSuccess(false), 2000);
-    } catch (error) {
-      console.error('Failed to refresh summary:', error);
-      setRefreshSuccess(false);
-    }
-  };
-
   const actionButtons = [
     {
       id: 'copy',
@@ -152,47 +134,32 @@ export const SummaryActions = ({
       className:
         'text-white hover:text-white hover:bg-[var(--color-neutral-800)]',
     },
-    {
-      id: 'refresh',
-      label: 'Refresh',
-      icon: refreshSuccess ? IconCheck : IconRefresh,
-      onClick: handleRefresh,
-      success: refreshSuccess,
-      className:
-        'text-white hover:text-white hover:bg-[var(--color-neutral-800)]',
-    },
   ];
 
   return (
-    <div className={`flex w-full items-center justify-between ${className}`}>
+    <div className={`grid w-full grid-cols-2 gap-3 ${className}`}>
       {actionButtons.map((button) => {
         const IconComponent = button.icon;
         return (
-          <Tooltip
+          <button
             key={button.id}
-            content={button.label}
-            position='top'
-            trigger='hover'
+            onClick={button.onClick}
+            className={`flex w-full items-center justify-center gap-2 rounded-md border border-[var(--color-neutral-600)] bg-inherit px-4 py-3 transition-colors hover:cursor-pointer ${
+              button.success
+                ? 'border-[var(--color-green-500)]/50 bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
+                : button.className
+            } hover:bg-[var(--color-neutral-800)]`}
+            title={button.label}
           >
-            <button
-              onClick={button.onClick}
-              className={`flex flex-1 items-center justify-center rounded-md bg-inherit p-3 transition-colors hover:cursor-pointer ${
-                button.success
-                  ? 'bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
-                  : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-800)] hover:text-[var(--color-neutral-300)]'
-              }`}
-            >
-              <IconComponent
-                size={18}
-                stroke={1}
-                className={
-                  button.success
-                    ? 'text-[var(--color-green-500)]'
-                    : 'text-[var(--color-neutral-400)]'
-                }
-              />
-            </button>
-          </Tooltip>
+            <IconComponent
+              size={18}
+              stroke={1}
+              className={button.success ? 'text-[var(--color-green-500)]' : ''}
+            />
+            <span className='text-sm text-neutral-300'>
+              {button.success ? 'Done!' : button.label}
+            </span>
+          </button>
         );
       })}
     </div>
@@ -209,11 +176,9 @@ export const SummaryActionsCompact = ({
   onDownload = () => {},
   onEmail = () => {},
   onShare = () => {},
-  onRefresh = () => {},
   className = '',
 }) => {
   const [copySuccess, setCopySuccess] = useState(false);
-  const [refreshSuccess, setRefreshSuccess] = useState(false);
 
   const handleCopy = async () => {
     try {
@@ -229,74 +194,39 @@ export const SummaryActionsCompact = ({
     }
   };
 
-  const handleRefresh = async () => {
-    try {
-      setRefreshSuccess(true);
-      onRefresh({ summary, actionItems });
-
-      setTimeout(() => setRefreshSuccess(false), 2000);
-    } catch (error) {
-      console.error('Failed to refresh summary:', error);
-      setRefreshSuccess(false);
-    }
-  };
-
   return (
-    <div className={`flex w-full items-center justify-between ${className}`}>
-      <Tooltip content='Copy to clipboard' position='top' trigger='hover'>
-        <button
-          onClick={handleCopy}
-          className={`flex-1 rounded-md p-2 transition-colors ${
-            copySuccess
-              ? 'bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
-              : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-700)] hover:text-[var(--color-neutral-300)]'
-          }`}
-        >
-          {copySuccess ? (
-            <IconCheck size={16} className='text-[var(--color-green-500)]' />
-          ) : (
-            <IconCopy size={16} className='text-[var(--color-neutral-400)]' />
-          )}
-        </button>
-      </Tooltip>
+    <div className={`flex items-center space-x-2 ${className}`}>
+      <button
+        onClick={handleCopy}
+        className={`rounded-md p-2 transition-colors ${
+          copySuccess
+            ? 'bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
+            : 'text-white hover:bg-[var(--color-neutral-700)] hover:text-white'
+        }`}
+        title='Copy to clipboard'
+      >
+        {copySuccess ? (
+          <IconCheck size={16} className='text-[var(--color-green-500)]' />
+        ) : (
+          <IconCopy size={16} />
+        )}
+      </button>
 
-      <Tooltip content='Download' position='top' trigger='hover'>
-        <button
-          onClick={() => onDownload({ summary, actionItems })}
-          className='flex-1 rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-[var(--color-neutral-300)]'
-        >
-          <IconDownload size={16} className='text-[var(--color-neutral-400)]' />
-        </button>
-      </Tooltip>
+      <button
+        onClick={() => onDownload({ summary, actionItems })}
+        className='rounded-md p-2 text-white transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
+        title='Download'
+      >
+        <IconDownload size={16} />
+      </button>
 
-      <Tooltip content='Email' position='top' trigger='hover'>
-        <button
-          onClick={() => onEmail({ summary, actionItems })}
-          className='flex-1 rounded-md p-2 text-[var(--color-neutral-400)] transition-colors hover:bg-[var(--color-neutral-700)] hover:text-[var(--color-neutral-300)]'
-        >
-          <IconMail size={16} className='text-[var(--color-neutral-400)]' />
-        </button>
-      </Tooltip>
-
-      <Tooltip content='Refresh' position='top' trigger='hover'>
-        <button
-          onClick={handleRefresh}
-          className={`flex-1 rounded-md p-2 transition-colors ${
-            refreshSuccess
-              ? 'bg-[var(--color-green-500)]/10 text-[var(--color-green-500)]'
-              : 'text-[var(--color-neutral-400)] hover:bg-[var(--color-neutral-700)] hover:text-[var(--color-neutral-300)]'
-          }`}
-        >
-          {refreshSuccess ? (
-            <IconCheck size={16} className='text-[var(--color-green-500)]' />
-          ) : (
-            <IconRefresh
-              size={16}
-              className='text-[var(--color-neutral-400)]'
-            />
-          )}
-        </button>
-      </Tooltip>
+      <button
+        onClick={() => onEmail({ summary, actionItems })}
+        className='rounded-md p-2 text-white transition-colors hover:bg-[var(--color-neutral-700)] hover:text-white'
+        title='Email'
+      >
+        <IconMail size={16} />
+      </button>
     </div>
   );
 };

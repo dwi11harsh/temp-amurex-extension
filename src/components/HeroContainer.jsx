@@ -1,7 +1,5 @@
 export const HeroContainer = ({ children }) => {
   return (
-    <div className='flex h-full w-full bg-[var(--color-neutral-950)]/95 px-4 py-2'>
-      {children}
-    </div>
+    <div className='flex h-full w-full bg-black px-4 py-6'>{children}</div>
   );
 };

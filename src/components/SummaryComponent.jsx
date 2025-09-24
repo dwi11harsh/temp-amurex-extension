@@ -1,9 +1,4 @@
-import {
-  EmailModal,
-  LoadingState,
-  SummaryActions,
-  SummaryContent,
-} from '@/components';
+import { EmailModal, LoadingState, SummaryContent } from '@/components';
 import { useSummaryStore } from '@/store';
 import { IconAlertCircle, IconRefresh } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
@@ -21,7 +16,6 @@ export const SummaryComponent = () => {
     actionItems,
     error,
     isEditing,
-    lastGenerated,
 
     // Actions
     initializeSummary,
@@ -30,14 +24,10 @@ export const SummaryComponent = () => {
     setEditMode,
     updateSummary,
     updateActionItems,
-    handleTranscriptUpdate,
-    forceRefreshSummary,
   } = useSummaryStore();
 
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
-  const [isActiveMeeting, setIsActiveMeeting] = useState(false);
-  const [previousMeetingData, setPreviousMeetingData] = useState(null);
 
   // Initialize summary when component mounts
   useEffect(() => {
@@ -51,56 +41,6 @@ export const SummaryComponent = () => {
 
     loadSummary();
   }, [initializeSummary]);
-
-  // Listen for storage changes to handle live updates
-  useEffect(() => {
-    if (typeof chrome !== 'undefined' && chrome.storage) {
-      const handleStorageChange = (changes) => {
-        // Handle transcript updates
-        if (changes.transcript) {
-          handleTranscriptUpdate();
-        }
-
-        // Handle meeting state changes
-        if (changes.hasMeetingStarted || changes.hasMeetingEnded) {
-          // Reload summary when meeting state changes
-          initializeSummary();
-        }
-
-        // Handle summary updates
-        if (changes.summary) {
-          // Summary was updated, refresh the display
-          initializeSummary();
-        }
-
-        // Handle previous meeting summary updates
-        if (changes.previousMeetingSummary) {
-          setPreviousMeetingData(changes.previousMeetingSummary.newValue);
-        }
-      };
-
-      chrome.storage.onChanged.addListener(handleStorageChange);
-
-      return () => {
-        chrome.storage.onChanged.removeListener(handleStorageChange);
-      };
-    }
-  }, [handleTranscriptUpdate, initializeSummary]);
-
-  // Check meeting state on mount
-  useEffect(() => {
-    if (typeof chrome !== 'undefined' && chrome.storage) {
-      chrome.storage.local.get(
-        ['hasMeetingStarted', 'hasMeetingEnded', 'previousMeetingSummary'],
-        (result) => {
-          const hasActiveMeeting =
-            result.hasMeetingStarted && !result.hasMeetingEnded;
-          setIsActiveMeeting(hasActiveMeeting);
-          setPreviousMeetingData(result.previousMeetingSummary);
-        }
-      );
-    }
-  }, []);
 
   // Handle copy action
   const handleCopy = (data) => {
@@ -157,7 +97,7 @@ export const SummaryComponent = () => {
   const handleRetry = async () => {
     clearError();
     try {
-      await forceRefreshSummary();
+      await initializeSummary();
     } catch (error) {
       console.error('Retry failed:', error);
     }
@@ -208,21 +148,17 @@ export const SummaryComponent = () => {
           </div>
           <div>
             <h3 className='mb-2 text-lg font-semibold text-white'>
-              {isActiveMeeting
-                ? 'Generating Summary...'
-                : 'No Summary Available'}
+              No Summary Available
             </h3>
             <p className='mb-4 text-[var(--color-neutral-400)]'>
-              {isActiveMeeting
-                ? 'Summary will be generated as the meeting progresses.'
-                : 'No transcript data found to generate a summary.'}
+              No transcript data found to generate a summary.
             </p>
             <button
               onClick={handleRetry}
               className='flex items-center space-x-2 rounded-md bg-[var(--color-purple-600)] px-4 py-2 text-white transition-colors hover:bg-[var(--color-purple-700)]'
             >
               <IconRefresh size={16} />
-              <span>{isActiveMeeting ? 'Generate Now' : 'Refresh'}</span>
+              <span>Refresh</span>
             </button>
           </div>
         </div>
@@ -231,24 +167,11 @@ export const SummaryComponent = () => {
   }
 
   return (
-    <div className='flex h-full w-full flex-col gap-3'>
-      {/* Action Buttons - Fixed at top */}
-      <div className='flex-shrink-0 px-4'>
-        <SummaryActions
-          summary={summary}
-          actionItems={actionItems}
-          onCopy={handleCopy}
-          onDownload={handleDownload}
-          onEmail={handleEmail}
-          onShare={handleShare}
-          onRefresh={handleRetry}
-        />
-      </div>
-
-      {/* Fixed Height Content Area - Both sections visible */}
-      <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pb-4'>
-        {/* Action Items Section - Fixed height */}
-        <div className='h-64 w-full flex-shrink-0 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
+    <div className='flex h-full w-full flex-col gap-3 overflow-hidden'>
+      {/* Fixed Height Content Area - Both sections with equal heights */}
+      <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-hidden'>
+        {/* Action Items Section - Equal height */}
+        <div className='min-h-0 w-full flex-1 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
           <SummaryContent
             content={actionItems}
             isEditing={editingSection === 'actionItems'}
@@ -259,7 +182,7 @@ export const SummaryComponent = () => {
           />
         </div>
 
-        {/* Summary Section - Takes remaining space */}
+        {/* Summary Section - Equal height */}
         <div className='min-h-0 w-full flex-1 rounded-md border border-[var(--color-neutral-600)] bg-[var(--color-card-dark)]'>
           <SummaryContent
             content={summary}

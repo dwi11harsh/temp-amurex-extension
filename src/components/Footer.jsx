@@ -10,7 +10,7 @@ export const Footer = (className = '') => {
   return (
     <footer
       className={cn(
-        'bg-footer fixed inset-x-0 bottom-0 z-50 flex h-[70px] min-w-full items-center justify-center text-[var(--color-neutral-400)]',
+        'bg-footer fixed inset-x-0 bottom-0 z-50 flex h-[70px] min-w-full items-center justify-center border-t border-neutral-600 text-[var(--color-neutral-400)]',
         className
       )}
     >
@@ -29,11 +29,11 @@ const FooterButtons = () => {
       tabId: 'Summary',
       svg: SummaryIcon,
     },
-    {
-      title: 'Suggestions',
-      tabId: 'Suggestions',
-      svg: SuggestionsIcon,
-    },
+    // {
+    //   title: 'Suggestions',
+    //   tabId: 'Suggestions',
+    //   svg: SuggestionsIcon,
+    // },
     {
       title: 'Transcript',
       tabId: 'Transcript',
